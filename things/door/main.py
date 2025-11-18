@@ -1,27 +1,39 @@
-import paho.mqtt.client as mqtt
 import time
 import random
+import paho.mqtt.client as mqtt
 
+TOPIC = "machine/washing/door/state"
 BROKER = "localhost"
 PORT = 1883
-TOPIC = "machine/washing/door/state"
+
+def on_connect(client, userdata, flags, reason_code, properties):
+    print("Connected with reason code:", reason_code)
+
+def on_publish(client, userdata, mid, reason_code, properties):
+    print(f"Message {mid} published (reason: {reason_code})")
 
 def main():
-    client = mqtt.Client()
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+    client.on_connect = on_connect
+    client.on_publish = on_publish
 
-    print("Connecting to MQTT broker...")
-    client.connect(BROKER, PORT, keepalive=60)
+    print("Connecting to broker...")
+    client.connect(BROKER, PORT)
     client.loop_start()
 
     try:
         while True:
             state = random.choice(["opened", "closed"])
-            print(f"Publishing: {state}")
-            client.publish(TOPIC, state)
+            print("Publishing:", state)
+
+            msg_info = client.publish(TOPIC, state, qos=1)
+            msg_info.wait_for_publish()
+
             time.sleep(30)
 
     except KeyboardInterrupt:
-        print("Stopping client...")
+        print("Stopping...")
+    finally:
         client.loop_stop()
         client.disconnect()
 
