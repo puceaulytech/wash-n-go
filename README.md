@@ -53,7 +53,7 @@ Service _Hyperviseur_ => orchestre la fusion et l’interprétation des données
 
 ## Capteurs mis en place
 
-Capteur utilisés:
+Capteurs utilisés:
  - température de l'eau dans la machine
  - IMU pour la vitesse de rotation du tambour de la machine
  - interrupteur de la porte de la machine (Ouvert/fermé | Verrouillée/Déverrouillée)
