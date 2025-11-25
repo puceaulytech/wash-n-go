@@ -29,7 +29,7 @@ def main():
             msg_info = client.publish(TOPIC, state, qos=1)
             msg_info.wait_for_publish()
 
-            time.sleep(30)
+            time.sleep(15)
 
     except KeyboardInterrupt:
         print("Stopping...")
