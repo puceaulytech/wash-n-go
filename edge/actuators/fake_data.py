@@ -1,0 +1,170 @@
+import time
+import math
+import json
+import random
+import paho.mqtt.client as mqtt
+
+BROKER_HOST = "localhost"
+BROKER_PORT = 1883
+TOPIC_TEMP  = "test/sensors/temperature"
+TOPIC_LOCK  = "test/sensors/lock"
+TOPIC_IMU   = "test/sensors/imu"
+
+CLIENT_ID   = "python-publisher"
+
+PUBLISH_PERIOD_IMU   = 0.02   # 50 Hz
+PUBLISH_PERIOD_OTHER = 1.0    # 1 Hz for temp & lock
+
+class IMUSimulator:
+    def __init__(self,
+                 accel_noise_std=0.02,    # m/s^2
+                 gyro_noise_std=0.001,    # rad/s
+                 accel_bias_init=(0.05, -0.03, 0.02),
+                 gyro_bias_init=(0.001, -0.002, 0.0005),
+                 bias_random_walk_std=1e-5):
+        self.accel_noise_std = accel_noise_std
+        self.gyro_noise_std = gyro_noise_std
+
+        self.accel_bias = list(accel_bias_init)
+        self.gyro_bias = list(gyro_bias_init)
+
+        self.bias_random_walk_std = bias_random_walk_std
+
+        self.t = 0.0
+
+    def _gauss(self, std):
+        return random.gauss(0.0, std)
+
+    def _update_bias(self, dt):
+        for i in range(3):
+            self.accel_bias[i] += self._gauss(self.bias_random_walk_std) * math.sqrt(dt)
+            self.gyro_bias[i]  += self._gauss(self.bias_random_walk_std) * math.sqrt(dt)
+
+    def step(self, dt):
+        # protect against weird dt on first call
+        if dt <= 0:
+            dt = 1e-3
+
+        self.t += dt
+        self._update_bias(dt)
+
+        # "True" accel: static, aligned with gravity on Z
+        true_ax, true_ay, true_az = 0.0, 0.0, 9.81   # m/s^2
+
+        # Slow sinusoidal rotation around Z axis
+        true_gx = 0.0                                # rad/s
+        true_gy = 0.0
+        true_gz = 0.2 * math.sin(0.5 * self.t)       # rad/s
+
+        # Measured = true + bias + noise
+        meas_ax = true_ax + self.accel_bias[0] + self._gauss(self.accel_noise_std)
+        meas_ay = true_ay + self.accel_bias[1] + self._gauss(self.accel_noise_std)
+        meas_az = true_az + self.accel_bias[2] + self._gauss(self.accel_noise_std)
+
+        meas_gx = true_gx + self.gyro_bias[0] + self._gauss(self.gyro_noise_std)
+        meas_gy = true_gy + self.gyro_bias[1] + self._gauss(self.gyro_noise_std)
+        meas_gz = true_gz + self.gyro_bias[2] + self._gauss(self.gyro_noise_std)
+
+        sample = {
+            "timestamp": time.time(),
+            "accel": {
+                "x": meas_ax,
+                "y": meas_ay,
+                "z": meas_az,
+                "unit": "m/s^2",
+            },
+            "gyro": {
+                "x": meas_gx,
+                "y": meas_gy,
+                "z": meas_gz,
+                "unit": "rad/s",
+            },
+            "truth": {
+                "accel": {"x": true_ax, "y": true_ay, "z": true_az},
+                "gyro": {"x": true_gx, "y": true_gy, "z": true_gz},
+            }
+        }
+
+        return sample
+
+
+def on_connect(client, userdata, flags, rc):
+    if rc == 0:
+        print("Connected to MQTT broker!")
+    else:
+        print(f"Failed to connect, return code {rc}")
+
+def on_publish(client, userdata, mid):
+    # Warning: with QoS=1 at 50 Hz this will be spammy
+    print(f"Message {mid} published")
+
+def main():
+    imu = IMUSimulator()
+    client = mqtt.Client(client_id=CLIENT_ID)
+
+    client.on_connect = on_connect
+    client.on_publish = on_publish
+
+    print(f"Connecting to {BROKER_HOST}:{BROKER_PORT}...")
+    client.connect(BROKER_HOST, BROKER_PORT, keepalive=60)
+
+    client.loop_start()
+
+    try:
+        msg_id = 0
+
+        last_imu_time = time.time()
+        last_other_time = last_imu_time
+
+        while True:
+            now = time.time()
+
+            # ---------- IMU @ 50 Hz ----------
+            dt_imu = now - last_imu_time
+            if dt_imu >= PUBLISH_PERIOD_IMU:
+                imu_sample = imu.step(dt_imu)
+                res_imu = client.publish(TOPIC_IMU, json.dumps(imu_sample), qos=1, retain=False)
+                if res_imu[0] != 0:
+                    print("Failed to send IMU sample")
+                last_imu_time = now
+
+            # ---------- TEMP & LOCK @ 1 Hz ----------
+            dt_other = now - last_other_time
+            if dt_other >= PUBLISH_PERIOD_OTHER:
+                payload_temp = {
+                    "sensor": "temp",
+                    "value": round(random.uniform(20.0, 30.0), 2),
+                    "unit": "C",
+                    "sequence": msg_id,
+                }
+
+                payload_lock = {
+                    "sensor": "lock",
+                    "value": random.randrange(2),  # 0 or 1
+                    "unit": "ON/OFF",
+                    "sequence": msg_id,
+                }
+
+                res_temp = client.publish(TOPIC_TEMP, json.dumps(payload_temp), qos=1, retain=False)
+                res_lock = client.publish(TOPIC_LOCK, json.dumps(payload_lock), qos=1, retain=False)
+
+                if res_temp[0] != 0:
+                    print("Failed to send temperature message")
+                if res_lock[0] != 0:
+                    print("Failed to send lock message")
+
+                msg_id += 1
+                last_other_time = now
+
+            # Small sleep to avoid busy-waiting
+            time.sleep(0.001)
+
+    except KeyboardInterrupt:
+        print("Stopping publisher...")
+
+    finally:
+        client.loop_stop()
+        client.disconnect()
+
+if __name__ == "__main__":
+    main()
