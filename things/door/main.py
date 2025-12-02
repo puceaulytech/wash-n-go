@@ -2,7 +2,7 @@ import time
 import random
 import paho.mqtt.client as mqtt
 
-TOPIC = "machine/washing/door/state"
+TOPIC = "4jggokgpepnvsb2uv4s40d59ov/motion001/attrs"
 BROKER = "localhost"
 PORT = 1883
 
@@ -23,10 +23,10 @@ def main():
 
     try:
         while True:
-            state = random.choice(["opened", "closed"])
+            state = random.choice(["0", "1"])
             print("Publishing:", state)
 
-            msg_info = client.publish(TOPIC, state, qos=1)
+            msg_info = client.publish(TOPIC, "c|" + state, qos=1)
             msg_info.wait_for_publish()
 
             time.sleep(15)
