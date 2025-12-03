@@ -3,14 +3,37 @@ import time
 import threading
 import statistics
 import paho.mqtt.client as mqtt
+import os
 
-BROKER_HOST   = "localhost"
-BROKER_PORT   = 1883
+# Default configuration
+DEFAULT_CONFIG = {
+    "broker_host": "localhost",
+    "broker_port": 1883,
+    "topic_prefix": "test"
+}
 
-TOPIC_IMU     = "test/sensors/imu"
-TOPIC_TEMP    = "test/sensors/temperature"
-TOPIC_LOCK    = "test/sensors/lock"
-TOPIC_AGGR    = "test/sensors/aggr"
+def load_config(config_path=None):
+    if config_path is None:
+        config_path = os.getenv("CONFIG_PATH", "config.json")
+    
+    if os.path.exists(config_path):
+        print(f"Loading configuration from: {config_path}")
+        with open(config_path, 'r') as f:
+            return json.load(f)
+    else:
+        print(f"Config file not found at {config_path}, using defaults")
+    return DEFAULT_CONFIG
+
+config = load_config()
+
+BROKER_HOST   = config.get("broker_host", "localhost")
+BROKER_PORT   = config.get("broker_port", 1883)
+TOPIC_PREFIX  = config.get("topic_prefix", "test")
+
+TOPIC_IMU     = f"{TOPIC_PREFIX}/sensors/imu"
+TOPIC_TEMP    = f"{TOPIC_PREFIX}/sensors/temperature"
+TOPIC_LOCK    = f"{TOPIC_PREFIX}/sensors/lock"
+TOPIC_AGGR    = f"{TOPIC_PREFIX}/sensors/aggr"
 
 CLIENT_ID     = "python-aggregator"
 

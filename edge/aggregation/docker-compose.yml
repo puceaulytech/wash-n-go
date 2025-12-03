@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  aggregator-laundry-a:
+    build: .
+    container_name: wash-n-go-aggregator-laundry-a
+    volumes:
+      - ./configs/laundry-a:/app/config:ro
+    networks:
+      - default
+    restart: unless-stopped
+
+networks:
+  default:
+    external: true
+    name: broker_default
