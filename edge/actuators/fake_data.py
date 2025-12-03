@@ -4,15 +4,40 @@ import json
 import random
 import paho.mqtt.client as mqtt
 
-BROKER_HOST = "localhost"
-BROKER_PORT = 1883
-TOPIC_TEMP  = "test/sensors/temperature"
-TOPIC_LOCK  = "test/sensors/lock"
-TOPIC_IMU   = "test/sensors/imu"
+import os
+
+# Default configuration
+DEFAULT_CONFIG = {
+    "broker_host": "localhost",
+    "broker_port": 1883,
+    "topic_prefix": "test"
+}
+
+def load_config(config_path=None):
+    if config_path is None:
+        config_path = os.getenv("CONFIG_PATH", "config.json")
+    
+    if os.path.exists(config_path):
+        print(f"Loading configuration from: {config_path}")
+        with open(config_path, 'r') as f:
+            return json.load(f)
+    else:
+        print(f"Config file not found at {config_path}, using defaults")
+    return DEFAULT_CONFIG
+
+config = load_config()
+
+BROKER_HOST = config.get("broker_host", "localhost")
+BROKER_PORT = config.get("broker_port", 1883)
+TOPIC_PREFIX = config.get("topic_prefix", "test")
+
+TOPIC_TEMP  = f"{TOPIC_PREFIX}/sensors/temperature"
+TOPIC_LOCK  = f"{TOPIC_PREFIX}/sensors/lock"
+TOPIC_IMU   = f"{TOPIC_PREFIX}/sensors/imu"
 
 CLIENT_ID   = "python-publisher"
 
-PUBLISH_PERIOD_IMU   = 0.02   # 50 Hz
+PUBLISH_PERIOD_IMU   = 0.2   # 5 Hz
 PUBLISH_PERIOD_OTHER = 1.0    # 1 Hz for temp & lock
 
 class IMUSimulator:
@@ -119,7 +144,6 @@ def main():
         while True:
             now = time.time()
 
-            # ---------- IMU @ 50 Hz ----------
             dt_imu = now - last_imu_time
             if dt_imu >= PUBLISH_PERIOD_IMU:
                 imu_sample = imu.step(dt_imu)
@@ -128,7 +152,6 @@ def main():
                     print("Failed to send IMU sample")
                 last_imu_time = now
 
-            # ---------- TEMP & LOCK @ 1 Hz ----------
             dt_other = now - last_other_time
             if dt_other >= PUBLISH_PERIOD_OTHER:
                 payload_temp = {
@@ -156,7 +179,6 @@ def main():
                 msg_id += 1
                 last_other_time = now
 
-            # Small sleep to avoid busy-waiting
             time.sleep(0.001)
 
     except KeyboardInterrupt:
