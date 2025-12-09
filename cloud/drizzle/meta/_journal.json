@@ -1,0 +1,13 @@
+{
+    "version": "7",
+    "dialect": "mysql",
+    "entries": [
+        {
+            "idx": 0,
+            "version": "5",
+            "when": 1765293691496,
+            "tag": "0000_redundant_captain_midlands",
+            "breakpoints": true
+        }
+    ]
+}

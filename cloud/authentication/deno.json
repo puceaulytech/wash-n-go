@@ -1,0 +1,8 @@
+{
+    "tasks": {
+        "dev": "deno run --allow-net --allow-env --env-file=../.env main.ts"
+    },
+    "imports": {
+        "drizzle-orm": "npm:drizzle-orm@^0.45.0"
+    }
+}

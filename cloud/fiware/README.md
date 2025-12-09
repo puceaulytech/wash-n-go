@@ -17,6 +17,7 @@ docker compose up
 ## Setup the IoT-Agent
 
 Add a service:
+
 ```shell
 curl -X POST \ 
   'http://localhost:4041/iot/services' \               
@@ -36,6 +37,7 @@ curl -X POST \
 ```
 
 Add a device:
+
 ```shell
 curl -X POST \
   'http://localhost:4041/iot/devices' \
@@ -64,18 +66,20 @@ curl -X POST \
 ```
 
 ## Publish as a Device
+
 A device can publish on the Edge's broker on a topic:
-`/<api_key>/<device_id>/attrs`
-and a message like: `<attribute_id>|<value>`
+`/<api_key>/<device_id>/attrs` and a message like: `<attribute_id>|<value>`
 
 So in this example it would be:
-| Topic | Message |
-| ----- | ------- |
+
+| Topic                                       | Message |
+| ------------------------------------------- | ------- |
 | /4jggokgpepnvsb2uv4s40d59ov/motion001/attrs | "c\|10" |
 
-
 ## Orion
+
 Now you can query Orion like this:
+
 ```shell
 curl -X GET \
   'http://localhost:1026/v2/entities/Thing:motion001' \

@@ -1,0 +1,14 @@
+{
+    "workspace": [
+        "authentication",
+        "db"
+    ],
+    "fmt": {
+        "indentWidth": 4,
+        "exclude": ["**/docker-compose.yaml"]
+    },
+    "imports": {
+        "@db/": "./db/",
+        "drizzle-kit": "npm:drizzle-kit@^0.31.8"
+    }
+}
