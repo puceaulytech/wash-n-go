@@ -163,7 +163,7 @@ def main():
 
                 payload_lock = {
                     "sensor": "lock",
-                    "value": random.randrange(2),  # 0 or 1
+                    "value": 0,
                     "unit": "ON/OFF",
                     "sequence": msg_id,
                 }

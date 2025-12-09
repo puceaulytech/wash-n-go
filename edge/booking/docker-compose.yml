@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  booking-subscriber-laundry-a:
+    build: .
+    container_name: wash-n-go-booking-subscriber-laundry-a
+    volumes:
+      - ./configs/laundry-a:/app/config:ro
+      - ./data/laundry-a:/app/data
+    networks:
+      - default
+    restart: unless-stopped
+
+networks:
+  default:
+    external: true
+    name: broker_default

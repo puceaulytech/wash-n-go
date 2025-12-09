@@ -1,0 +1,32 @@
+services:
+  booking-machine-a:
+    build: .
+    container_name: wash-n-go-booking-machine-a
+    volumes:
+      - ./configs/machine-a:/app/config:ro
+    networks:
+      - default
+    restart: "no"  # Run once and stop
+
+  booking-machine-b:
+    build: .
+    container_name: wash-n-go-booking-machine-b
+    volumes:
+      - ./configs/machine-b:/app/config:ro
+    networks:
+      - default
+    restart: "no"  # Run once and stop
+
+  booking-dryer-a:
+    build: .
+    container_name: wash-n-go-booking-dryer-a
+    volumes:
+      - ./configs/dryer-a:/app/config:ro
+    networks:
+      - default
+    restart: "no"  # Run once and stop
+
+networks:
+  default:
+    external: true
+    name: broker_default  # Network where Mosquitto broker is running
