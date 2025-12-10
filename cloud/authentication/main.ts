@@ -1,5 +1,5 @@
 import { db } from "@db/client.ts";
-import { usersTable } from "@db/schema.ts";
+import { users } from "@db/schema.ts";
 import { eq } from "drizzle-orm";
 
 const PORT = 8000;
@@ -37,8 +37,8 @@ async function handler(req: Request): Promise<Response> {
 
     // GET /api/users
     if (req.method === "GET" && ROUTES.listUsers.exec(url)) {
-        const users = await db.select().from(usersTable);
-        return json(users);
+        const allUsers = await db.select().from(users);
+        return json(allUsers);
     }
 
     // POST /api/users
@@ -49,7 +49,7 @@ async function handler(req: Request): Promise<Response> {
             return json({ error: "Missing or invalid fields" }, 400);
         }
 
-        const result = await db.insert(usersTable).values(body);
+        const result = await db.insert(users).values(body);
         return json({ success: true, id: result[0].insertId });
     }
 
@@ -58,8 +58,8 @@ async function handler(req: Request): Promise<Response> {
         const id = idFromPattern(ROUTES.getUser, url);
         if (id === null) return json({ error: "Invalid ID" }, 400);
 
-        const user = await db.select().from(usersTable).where(
-            eq(usersTable.id, id),
+        const user = await db.select().from(users).where(
+            eq(users.id, id),
         );
         return json(user[0] ?? null);
     }
@@ -72,7 +72,7 @@ async function handler(req: Request): Promise<Response> {
         const body = await req.json().catch(() => null);
         if (!body) return json({ error: "Invalid JSON" }, 400);
 
-        await db.update(usersTable).set(body).where(eq(usersTable.id, id));
+        await db.update(users).set(body).where(eq(users.id, id));
         return json({ success: true });
     }
 
@@ -81,7 +81,7 @@ async function handler(req: Request): Promise<Response> {
         const id = idFromPattern(ROUTES.deleteUser, url);
         if (id === null) return json({ error: "Invalid ID" }, 400);
 
-        await db.delete(usersTable).where(eq(usersTable.id, id));
+        await db.delete(users).where(eq(users.id, id));
         return json({ success: true });
     }
 
