@@ -1,12 +1,12 @@
 import { db } from "@db/client.ts";
-import { laundromats } from "@db/schema.ts";
+import { laundromats, machines } from "@db/schema.ts";
 import { eq } from "drizzle-orm";
 import { json, Router } from "express";
 
 export const laundromatRouter = Router();
 laundromatRouter.use(json());
 
-laundromatRouter.get("/", async (req, res) => {
+laundromatRouter.get("/", async (_req, res) => {
     try {
         const allLaundromats = await db.select().from(laundromats);
         res.json(allLaundromats);
@@ -49,7 +49,16 @@ laundromatRouter.get("/:id", async (req, res) => {
             return res.status(404).json({ error: "Laundromat not found" });
         }
 
-        res.json(laundromat[0]);
+        // Get machines for this laundromat
+        const machinesList = await db
+            .select()
+            .from(machines)
+            .where(eq(machines.laundromatId, id));
+
+        res.json({
+            ...laundromat[0],
+            machines: machinesList,
+        });
     } catch (_error) {
         res.status(500).json({ error: "Failed to fetch laundromat" });
     }
@@ -64,7 +73,6 @@ laundromatRouter.put("/:id", async (req, res) => {
             .set({ name, address })
             .where(eq(laundromats.id, id));
 
-        // Fetch the updated user to return it
         const updatedLaundromat = await db.select().from(laundromats).where(
             eq(laundromats.id, id),
         );
@@ -91,6 +99,8 @@ laundromatRouter.delete("/:id", async (req, res) => {
             return res.status(404).json({ error: "Laundromat not found" });
         }
 
+        // DELETE CASCADE
+        await db.delete(machines).where(eq(machines.laundromatId, id));
         await db.delete(laundromats).where(eq(laundromats.id, id));
 
         res.json(laundromatToDelete[0]);
