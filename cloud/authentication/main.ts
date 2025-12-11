@@ -1,94 +1,109 @@
 import { db } from "@db/client.ts";
 import { users } from "@db/schema.ts";
 import { eq } from "drizzle-orm";
+import express from "express";
 
 const PORT = 8000;
 
-const ROUTES = {
-    listUsers: new URLPattern({ pathname: "/api/users" }),
-    createUser: new URLPattern({ pathname: "/api/users" }),
-    getUser: new URLPattern({ pathname: "/api/users/:id" }),
-    updateUser: new URLPattern({ pathname: "/api/users/:id" }),
-    deleteUser: new URLPattern({ pathname: "/api/users/:id" }),
-};
+const app = express();
 
-// --- UTILITIES ---
-function json(body: unknown, status = 200): Response {
-    return new Response(JSON.stringify(body), {
-        status,
-        headers: { "Content-Type": "application/json" },
-    });
-}
+const authRouter = express.Router();
+authRouter.use(express.json());
 
-function idFromPattern(
-    pattern: URLPattern,
-    url: string,
-): number | null {
-    const m = pattern.exec(url);
-    if (!m) return null;
-    const idStr = m.pathname.groups.id;
-    const id = Number(idStr);
-    return isNaN(id) ? null : id;
-}
-
-// --- HTTP HANDLER ---
-async function handler(req: Request): Promise<Response> {
-    const url = req.url;
-
-    // GET /api/users
-    if (req.method === "GET" && ROUTES.listUsers.exec(url)) {
+// GET all users
+authRouter.get("/", async (req, res) => {
+    try {
         const allUsers = await db.select().from(users);
-        return json(allUsers);
+        res.json(allUsers);
+    } catch (_error) {
+        res.status(500).json({ error: "Failed to fetch users" });
     }
-    
-    // TODO: WATCHOUT FOR EXTRA FIELDS
+});
 
-    // POST /api/users
-    if (req.method === "POST" && ROUTES.createUser.exec(url)) {
-        const body = await req.json().catch(() => null);
-
-        if (!body?.name || !body?.email) {
-            return json({ error: "Missing or invalid fields" }, 400);
+// POST create new user
+authRouter.post("/", async (req, res) => {
+    try {
+        const { name, email, isAdmin } = req.body;
+        
+        if (!name || !email) {
+            return res.status(400).json({ error: "Missing or invalid fields" });
         }
-
-        const result = await db.insert(users).values(body);
-        return json({ success: true, id: result[0].insertId });
+        
+        const result = await db.insert(users).values({
+            name,
+            email,
+            isAdmin: isAdmin ?? false,
+        }).$returningId();
+        
+        // Fetch the created user
+        const newUser = await db.select().from(users).where(eq(users.id, result[0].id));
+        
+        res.status(201).json(newUser[0]);
+    } catch (_error) {
+        res.status(500).json({ error: "Failed to create user" });
     }
+});
 
-    // GET /api/users/:id
-    if (req.method === "GET" && ROUTES.getUser.exec(url)) {
-        const id = idFromPattern(ROUTES.getUser, url);
-        if (id === null) return json({ error: "Invalid ID" }, 400);
-
-        const user = await db.select().from(users).where(
-            eq(users.id, id),
-        );
-        return json(user[0] ?? null);
+// GET user by id
+authRouter.get("/:id", async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        const user = await db.select().from(users).where(eq(users.id, id));
+        
+        if (user.length === 0) {
+            return res.status(404).json({ error: "User not found" });
+        }
+        
+        res.json(user[0]);
+    } catch (_error) {
+        res.status(500).json({ error: "Failed to fetch user" });
     }
+});
 
-    // PUT /api/users/:id
-    if (req.method === "PUT" && ROUTES.updateUser.exec(url)) {
-        const id = idFromPattern(ROUTES.updateUser, url);
-        if (id === null) return json({ error: "Invalid ID" }, 400);
-
-        const body = await req.json().catch(() => null);
-        if (!body) return json({ error: "Invalid JSON" }, 400);
-
-        await db.update(users).set(body).where(eq(users.id, id));
-        return json({ success: true });
+// PUT update user
+authRouter.put("/:id", async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        const { name, email, isAdmin } = req.body;
+        
+        await db.update(users)
+            .set({ name, email, isAdmin })
+            .where(eq(users.id, id));
+        
+        // Fetch the updated user to return it
+        const updatedUser = await db.select().from(users).where(eq(users.id, id));
+        
+        if (updatedUser.length === 0) {
+            return res.status(404).json({ error: "User not found" });
+        }
+        
+        res.json(updatedUser[0]);
+    } catch (_error) {
+        res.status(500).json({ error: "Failed to update user" });
     }
+});
 
-    // DELETE /api/users/:id
-    if (req.method === "DELETE" && ROUTES.deleteUser.exec(url)) {
-        const id = idFromPattern(ROUTES.deleteUser, url);
-        if (id === null) return json({ error: "Invalid ID" }, 400);
-
+// DELETE user
+authRouter.delete("/:id", async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        
+        // Fetch user before deleting
+        const userToDelete = await db.select().from(users).where(eq(users.id, id));
+        
+        if (userToDelete.length === 0) {
+            return res.status(404).json({ error: "User not found" });
+        }
+        
         await db.delete(users).where(eq(users.id, id));
-        return json({ success: true });
+        
+        res.json(userToDelete[0]);
+    } catch (_error) {
+        res.status(500).json({ error: "Failed to delete user" });
     }
+});
 
-    return json({ error: "Not found" }, 404);
-}
+app.use("/api/users", authRouter);
 
+app.listen(PORT);
 console.log(`Auth service running at http://localhost:${PORT}/api`);
-Deno.serve({ port: PORT }, handler);
