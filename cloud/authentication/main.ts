@@ -4,6 +4,7 @@ import express from "express";
 import { db } from "@db/client.ts";
 import { users } from "@db/schema.ts";
 import { laundromatRouter } from "./laundromat.ts";
+import { machinesRouter } from "./machines.ts";
 
 const PORT = 8000;
 
@@ -113,6 +114,7 @@ authRouter.delete("/:id", async (req, res) => {
 
 app.use("/api/users", authRouter);
 app.use("/api/laundromats", laundromatRouter);
+app.use("/api/machines", machinesRouter);
 
 app.listen(PORT);
 console.log(`Auth service running at http://localhost:${PORT}/api`);

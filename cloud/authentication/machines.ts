@@ -1,0 +1,130 @@
+import { db } from "@db/client.ts";
+import { laundromats, machines } from "@db/schema.ts";
+import { eq } from "drizzle-orm";
+import { json, Router } from "express";
+
+export const machinesRouter = Router();
+machinesRouter.use(json());
+
+machinesRouter.get("/", async (_req, res) => {
+    try {
+        const allMachines = await db.select().from(machines);
+        res.json(allMachines);
+    } catch (_error) {
+        res.status(500).json({ error: "Failed to fetch machines" });
+    }
+});
+
+machinesRouter.post("/", async (req, res) => {
+    try {
+        const { type, laundromatId } = req.body;
+
+        if (!type || !laundromatId) {
+            return res.status(400).json({ error: "Missing or invalid fields" });
+        }
+
+        // Verify laundromat exists
+        const laundromat = await db
+            .select()
+            .from(laundromats)
+            .where(eq(laundromats.id, laundromatId));
+
+        if (laundromat.length === 0) {
+            return res.status(404).json({ error: "Laundromat not found" });
+        }
+
+        const result = await db
+            .insert(machines)
+            .values({
+                type,
+                laundromatId,
+            })
+            .$returningId();
+
+        const newMachine = await db
+            .select()
+            .from(machines)
+            .where(eq(machines.id, result[0].id));
+
+        res.status(201).json(newMachine[0]);
+    } catch (_error) {
+        res.status(500).json({ error: "Failed to create machine" });
+    }
+});
+
+machinesRouter.get("/:id", async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+
+        const machine = await db
+            .select()
+            .from(machines)
+            .where(eq(machines.id, id));
+
+        if (machine.length === 0) {
+            return res.status(404).json({ error: "Machine not found" });
+        }
+
+        res.json(machine[0]);
+    } catch (_error) {
+        res.status(500).json({ error: "Failed to fetch machine" });
+    }
+});
+
+machinesRouter.put("/:id", async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        const { type, laundromatId } = req.body;
+
+        // If laundromatId provided, verify it exists
+        if (laundromatId !== undefined) {
+            const laundromat = await db
+                .select()
+                .from(laundromats)
+                .where(eq(laundromats.id, laundromatId));
+
+            if (laundromat.length === 0) {
+                return res.status(404).json({ error: "Laundromat not found" });
+            }
+        }
+
+        await db
+            .update(machines)
+            .set({ type, laundromatId })
+            .where(eq(machines.id, id));
+
+        const updatedMachine = await db
+            .select()
+            .from(machines)
+            .where(eq(machines.id, id));
+
+        if (updatedMachine.length === 0) {
+            return res.status(404).json({ error: "Machine not found" });
+        }
+
+        res.json(updatedMachine[0]);
+    } catch (_error) {
+        res.status(500).json({ error: "Failed to update machine" });
+    }
+});
+
+machinesRouter.delete("/:id", async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+
+        const machineToDelete = await db
+            .select()
+            .from(machines)
+            .where(eq(machines.id, id));
+
+        if (machineToDelete.length === 0) {
+            return res.status(404).json({ error: "Machine not found" });
+        }
+
+        await db.delete(machines).where(eq(machines.id, id));
+
+        res.json(machineToDelete[0]);
+    } catch (_error) {
+        res.status(500).json({ error: "Failed to delete machine" });
+    }
+});
