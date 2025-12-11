@@ -40,12 +40,14 @@ async function handler(req: Request): Promise<Response> {
         const allUsers = await db.select().from(users);
         return json(allUsers);
     }
+    
+    // TODO: WATCHOUT FOR EXTRA FIELDS
 
     // POST /api/users
     if (req.method === "POST" && ROUTES.createUser.exec(url)) {
         const body = await req.json().catch(() => null);
 
-        if (!body?.name || !body?.email || typeof body?.age !== "number") {
+        if (!body?.name || !body?.email) {
             return json({ error: "Missing or invalid fields" }, 400);
         }
 

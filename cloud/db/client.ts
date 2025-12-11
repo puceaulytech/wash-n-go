@@ -1,6 +1,10 @@
 import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
 
+import * as schema from "./schema.ts";
+import * as relations from "./relations.ts";
+const relationalSchema = { ...schema, ...relations };
+
 const poolConnection = mysql.createPool({
     host: Deno.env.get("MYSQL_HOST") ?? "mysql",
     port: Number(Deno.env.get("MYSQL_PORT") ?? "3306"),
@@ -11,4 +15,7 @@ const poolConnection = mysql.createPool({
     connectionLimit: 10,
 });
 
-export const db = drizzle({ client: poolConnection });
+export const db = drizzle(poolConnection, {
+    schema: relationalSchema,
+    mode: "default",
+});
