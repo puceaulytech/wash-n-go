@@ -879,6 +879,13 @@
           "npm:express@^5.2.1"
         ]
       },
+      "booking": {
+        "dependencies": [
+          "npm:@types/express@^5.0.6",
+          "npm:drizzle-orm@0.45",
+          "npm:express@^5.2.1"
+        ]
+      },
       "db": {
         "dependencies": [
           "npm:@types/mysql@^2.15.27",

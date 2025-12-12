@@ -33,6 +33,6 @@ export const bookings = mysqlTable("bookings", {
     id: serial().primaryKey().autoincrement(),
     machineId: int("machine_id").notNull(),
     userId: int("user_id").notNull(),
-    start: datetime().notNull(),
-    end: datetime().notNull(),
+    start: datetime("start", { mode: "string" }).notNull(),
+    end: datetime("end", { mode: "string" }).notNull(),
 });
