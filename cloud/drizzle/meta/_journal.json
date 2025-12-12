@@ -15,6 +15,13 @@
             "when": 1765445037867,
             "tag": "0001_shallow_gateway",
             "breakpoints": true
+        },
+        {
+            "idx": 2,
+            "version": "5",
+            "when": 1765546957172,
+            "tag": "0002_sturdy_fat_cobra",
+            "breakpoints": true
         }
     ]
 }

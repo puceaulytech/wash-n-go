@@ -1,5 +1,6 @@
 import {
     boolean,
+    datetime,
     int,
     mysqlEnum,
     mysqlTable,
@@ -25,5 +26,13 @@ export const machineType = mysqlEnum("machine_type", ["washing", "drying"]);
 export const machines = mysqlTable("machines", {
     id: serial().primaryKey(),
     type: machineType.notNull(),
-    laundromatId: int("laundromat_id"),
+    laundromatId: int("laundromat_id").notNull(),
+});
+
+export const bookings = mysqlTable("bookings", {
+    id: serial().primaryKey().autoincrement(),
+    machineId: int("machine_id").notNull(),
+    userId: int("user_id").notNull(),
+    start: datetime().notNull(),
+    end: datetime().notNull(),
 });
