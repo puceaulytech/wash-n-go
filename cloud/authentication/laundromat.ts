@@ -99,8 +99,6 @@ laundromatRouter.delete("/:id", async (req, res) => {
             return res.status(404).json({ error: "Laundromat not found" });
         }
 
-        // DELETE CASCADE
-        await db.delete(machines).where(eq(machines.laundromatId, id));
         await db.delete(laundromats).where(eq(laundromats.id, id));
 
         res.json(laundromatToDelete[0]);

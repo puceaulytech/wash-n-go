@@ -26,13 +26,18 @@ export const machineType = mysqlEnum("machine_type", ["washing", "drying"]);
 export const machines = mysqlTable("machines", {
     id: serial().primaryKey(),
     type: machineType.notNull(),
-    laundromatId: int("laundromat_id").notNull(),
+    laundromatId: int("laundromat_id")
+        .references(() => laundromats.id, { onDelete: "cascade" })
+        .notNull(),
 });
 
 export const bookings = mysqlTable("bookings", {
     id: serial().primaryKey().autoincrement(),
-    machineId: int("machine_id").notNull(),
-    userId: int("user_id").notNull(),
+    machineId: int("machine_id")
+        .references(() => machines.id, { onDelete: "cascade" })
+        .notNull(),
+    userId: int("user_id")
+        .references(() => users.id, { onDelete: "set null" }),
     start: datetime("start", { mode: "string" }).notNull(),
     end: datetime("end", { mode: "string" }).notNull(),
 });
