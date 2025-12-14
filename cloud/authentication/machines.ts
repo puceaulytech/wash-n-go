@@ -1,7 +1,10 @@
-import { db } from "@db/client.ts";
-import { laundromats, machines } from "@db/schema.ts";
 import { eq } from "drizzle-orm";
 import { json, Router } from "express";
+
+import { db } from "@db/client.ts";
+import { laundromats, machines } from "@db/schema.ts";
+import { Machine } from "@db/types.ts";
+import { isMachineAvailable } from "@booking";
 
 export const machinesRouter = Router();
 machinesRouter.use(json());
@@ -126,5 +129,28 @@ machinesRouter.delete("/:id", async (req, res) => {
         res.json(machineToDelete[0]);
     } catch (_error) {
         res.status(500).json({ error: "Failed to delete machine" });
+    }
+});
+
+// GET machine availability
+machinesRouter.get("/:id/availability", async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+
+        const machineList: Machine[] = await db
+            .select()
+            .from(machines)
+            .where(eq(machines.id, id));
+
+        if (machineList.length === 0) {
+            return res.status(404).json({ error: "Machine not found" });
+        }
+
+        res.json({
+            available: await isMachineAvailable(machineList[0]),
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: "Failed to fetch booking" });
     }
 });
