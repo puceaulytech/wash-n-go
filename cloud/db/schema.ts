@@ -1,10 +1,12 @@
 import {
+    bigint,
     boolean,
     datetime,
-    int,
+    decimal,
     mysqlEnum,
     mysqlTable,
     serial,
+    tinyint,
     varchar,
 } from "drizzle-orm/mysql-core";
 
@@ -13,6 +15,7 @@ export const users = mysqlTable("users", {
     name: varchar({ length: 255 }).notNull(),
     email: varchar({ length: 255 }).notNull().unique(),
     isAdmin: boolean("is_admin").notNull().default(false),
+    score: tinyint().notNull().default(30),
 });
 
 export const laundromats = mysqlTable("laundromats", {
@@ -26,17 +29,22 @@ export const machineType = mysqlEnum("machine_type", ["washing", "drying"]);
 export const machines = mysqlTable("machines", {
     id: serial().primaryKey(),
     type: machineType.notNull(),
-    laundromatId: int("laundromat_id")
+    laundromatId: bigint("laundromat_id", { mode: "number", unsigned: true })
         .references(() => laundromats.id, { onDelete: "cascade" })
         .notNull(),
+    cyclePrice: decimal("cycle_price", {
+        precision: 5,
+        scale: 2,
+        mode: "number",
+    }).notNull(),
 });
 
 export const bookings = mysqlTable("bookings", {
     id: serial().primaryKey().autoincrement(),
-    machineId: int("machine_id")
+    machineId: bigint("machine_id", { mode: "number", unsigned: true })
         .references(() => machines.id, { onDelete: "cascade" })
         .notNull(),
-    userId: int("user_id")
+    userId: bigint("user_id", { mode: "number", unsigned: true })
         .references(() => users.id, { onDelete: "set null" }),
     start: datetime("start", { mode: "string" }).notNull(),
     end: datetime("end", { mode: "string" }).notNull(),

@@ -3,7 +3,7 @@ import { json, Router } from "express";
 
 import { db } from "@db/client.ts";
 import { laundromats, machines } from "@db/schema.ts";
-import { Machine } from "@db/types.ts";
+import { Machine, NewMachine } from "@db/types.ts";
 import { isMachineAvailable } from "@booking";
 
 export const machinesRouter = Router();
@@ -20,9 +20,12 @@ machinesRouter.get("/", async (_req, res) => {
 
 machinesRouter.post("/", async (req, res) => {
     try {
-        const { type, laundromatId } = req.body;
+        const { type, laundromatId, cyclePrice }: NewMachine = req.body;
 
-        if (!type || !laundromatId) {
+        if (
+            !type || !laundromatId || !cyclePrice ||
+            Math.abs(cyclePrice) >= 1000
+        ) {
             return res.status(400).json({ error: "Missing or invalid fields" });
         }
 
@@ -41,6 +44,7 @@ machinesRouter.post("/", async (req, res) => {
             .values({
                 type,
                 laundromatId,
+                cyclePrice,
             })
             .$returningId();
 
@@ -77,7 +81,7 @@ machinesRouter.get("/:id", async (req, res) => {
 machinesRouter.put("/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id);
-        const { type, laundromatId } = req.body;
+        const { type, laundromatId, cyclePrice }: NewMachine = req.body;
 
         // If laundromatId provided, verify it exists
         if (laundromatId !== undefined) {
@@ -89,6 +93,10 @@ machinesRouter.put("/:id", async (req, res) => {
             if (laundromat.length === 0) {
                 return res.status(404).json({ error: "Laundromat not found" });
             }
+        }
+
+        if (cyclePrice !== undefined && Math.abs(cyclePrice) >= 1000) {
+            return res.status(400).json({ error: "cyclePrice is not valid" });
         }
 
         await db
@@ -151,6 +159,6 @@ machinesRouter.get("/:id/availability", async (req, res) => {
         });
     } catch (error) {
         console.error(error);
-        res.status(500).json({ error: "Failed to fetch booking" });
+        res.status(500).json({ error: "Failed to fetch machine availability" });
     }
 });

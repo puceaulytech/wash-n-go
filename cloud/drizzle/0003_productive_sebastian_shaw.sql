@@ -1,4 +1,0 @@
-ALTER TABLE `bookings` MODIFY COLUMN `user_id` int;--> statement-breakpoint
-ALTER TABLE `bookings` ADD CONSTRAINT `bookings_machine_id_machines_id_fk` FOREIGN KEY (`machine_id`) REFERENCES `machines`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `bookings` ADD CONSTRAINT `bookings_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE set null ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `machines` ADD CONSTRAINT `machines_laundromat_id_laundromats_id_fk` FOREIGN KEY (`laundromat_id`) REFERENCES `laundromats`(`id`) ON DELETE cascade ON UPDATE no action;
