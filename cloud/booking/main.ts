@@ -3,6 +3,7 @@ import express from "express";
 
 import { db } from "@db/client.ts";
 import { bookings, machines, users } from "@db/schema.ts";
+import { isMachineAvailable } from "@booking";
 
 const PORT = 8001;
 
@@ -30,6 +31,15 @@ bookingRouter.post("/", async (req, res) => {
             return res.status(400).json({ error: "Missing or invalid fields" });
         }
 
+        const startDateJs = new Date(startDate);
+        const endDateJs = new Date(endDate);
+
+        if (startDateJs >= endDateJs) {
+            return res.status(400).json({
+                error: "End date of booking should be after start date",
+            });
+        }
+
         // Check that user exists
         const user = await db
             .select()
@@ -50,7 +60,16 @@ bookingRouter.post("/", async (req, res) => {
             return res.status(404).json({ error: "Machine not found" });
         }
 
-        // TODO: check that startDate < endDate
+        if (
+            !(await isMachineAvailable(machine[0], {
+                startingFrom: startDateJs,
+                windowEnd: endDateJs,
+            }))
+        ) {
+            return res.status(409).json({
+                error: "Machine is not available for booking",
+            });
+        }
 
         const result = await db.insert(bookings).values({
             userId,
