@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, gte, lt, lte, notExists, sql } from "drizzle-orm";
+import { and, asc, eq, gte, lte, notExists, or, sql } from "drizzle-orm";
 
 import { Booking, Laundromat, Machine, User } from "@db/types.ts";
 import { db } from "@db/client.ts";
@@ -27,6 +27,10 @@ export async function isMachineAvailable(
         .from(bookings)
         .where(and(
             eq(bookings.machineId, machine.id),
+            or(
+                eq(bookings.state, "created"),
+                eq(bookings.state, "completed"),
+            ),
             lte(bookings.start, dateToMySQLDatetime(windowEnd)),
             gte(bookings.end, dateToMySQLDatetime(startingFrom)),
         ))
@@ -52,8 +56,12 @@ export async function getAvailablesMachines(
                     .from(bookings)
                     .where(and(
                         eq(bookings.machineId, machines.id),
-                        lt(bookings.start, dateToMySQLDatetime(windowEnd)),
-                        gt(bookings.end, dateToMySQLDatetime(now)),
+                        or(
+                            eq(bookings.state, "created"),
+                            eq(bookings.state, "completed"),
+                        ),
+                        lte(bookings.start, dateToMySQLDatetime(windowEnd)),
+                        gte(bookings.end, dateToMySQLDatetime(now)),
                     )),
             ),
         ));

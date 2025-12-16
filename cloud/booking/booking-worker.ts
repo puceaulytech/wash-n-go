@@ -10,8 +10,7 @@ let intervalId: number | undefined;
 
 export function startBookingWorker() {
     intervalId = setInterval(async () => {
-        const windowEnd = new Date();
-        windowEnd.setMinutes(windowEnd.getMinutes() + 5);
+        const now = new Date();
 
         await db.transaction(async (tx) => {
             const missedBookings = await tx
@@ -22,7 +21,7 @@ export function startBookingWorker() {
                 .from(bookings)
                 .where(and(
                     eq(bookings.state, "created"),
-                    lt(bookings.start, dateToMySQLDatetime(windowEnd)),
+                    lt(bookings.start, dateToMySQLDatetime(now)),
                 ));
 
             if (missedBookings.length === 0) return [];
