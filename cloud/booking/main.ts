@@ -4,6 +4,7 @@ import express from "express";
 import { db } from "@db/client.ts";
 import { bookings, machines, users } from "@db/schema.ts";
 import { isMachineAvailable } from "@booking";
+import { startBookingWorker } from "./booking-worker.ts";
 
 const PORT = 8001;
 
@@ -122,3 +123,5 @@ app.use("/api/bookings", bookingRouter);
 
 app.listen(PORT);
 console.log(`Booking service running at http://localhost:${PORT}/api`);
+
+startBookingWorker();

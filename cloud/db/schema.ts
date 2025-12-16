@@ -39,6 +39,12 @@ export const machines = mysqlTable("machines", {
     }).notNull(),
 });
 
+export const bookingState = mysqlEnum("booking_state", [
+    "created",
+    "completed",
+    "missed",
+]);
+
 export const bookings = mysqlTable("bookings", {
     id: serial().primaryKey().autoincrement(),
     machineId: bigint("machine_id", { mode: "number", unsigned: true })
@@ -48,4 +54,5 @@ export const bookings = mysqlTable("bookings", {
         .references(() => users.id, { onDelete: "set null" }),
     start: datetime("start", { mode: "string" }).notNull(),
     end: datetime("end", { mode: "string" }).notNull(),
+    state: bookingState.notNull().default("created"),
 });
