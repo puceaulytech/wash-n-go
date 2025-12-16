@@ -1,9 +1,11 @@
-import { and, asc, eq, gte, lte } from "drizzle-orm";
+import { and, asc, eq, gt, gte, lt, lte, notExists, sql } from "drizzle-orm";
 
-import { Booking, Machine, User } from "@db/types.ts";
+import { Booking, Laundromat, Machine, User } from "@db/types.ts";
 import { db } from "@db/client.ts";
-import { bookings } from "@db/schema.ts";
+import { bookings, machines } from "@db/schema.ts";
 import { dateToMySQLDatetime } from "@utils/time.ts";
+
+const DEFAULT_MINUTES = 30;
 
 export type AvailabilityCheckConfig = {
     minutes?: number;
@@ -13,8 +15,8 @@ export type AvailabilityCheckConfig = {
 
 export async function isMachineAvailable(
     machine: Machine,
-    { minutes = 30, startingFrom = new Date(), windowEnd }:
-        AvailabilityCheckConfig,
+    { minutes = DEFAULT_MINUTES, startingFrom = new Date(), windowEnd }:
+        AvailabilityCheckConfig = {},
 ): Promise<boolean> {
     if (!windowEnd) {
         windowEnd = new Date(startingFrom.getTime() + minutes * 60000);
@@ -33,6 +35,32 @@ export async function isMachineAvailable(
     return bookingList.length === 0;
 }
 
+export async function getAvailablesMachines(
+    laundromat: Laundromat,
+    minutes = DEFAULT_MINUTES,
+): Promise<Machine[]> {
+    const now = new Date();
+    const windowEnd = new Date(now.getTime() + minutes * 60000);
+
+    const machineList: Machine[] = await db
+        .select()
+        .from(machines)
+        .where(and(
+            eq(machines.laundromatId, laundromat.id),
+            notExists(
+                db.select({ one: sql`1` })
+                    .from(bookings)
+                    .where(and(
+                        eq(bookings.machineId, machines.id),
+                        lt(bookings.start, dateToMySQLDatetime(windowEnd)),
+                        gt(bookings.end, dateToMySQLDatetime(now)),
+                    )),
+            ),
+        ));
+
+    return machineList;
+}
+
 export async function getUserActiveBookings(
     user: User,
     minutes = 5,
@@ -43,8 +71,8 @@ export async function getUserActiveBookings(
     const bookingList = await db.query.bookings.findMany({
         where: and(
             eq(bookings.userId, user.id),
-            lt(bookings.start, dateToMySQLDatetime(windowStart)),
-            gt(bookings.start, dateToMySQLDatetime(now)),
+            lte(bookings.start, dateToMySQLDatetime(windowStart)),
+            gte(bookings.start, dateToMySQLDatetime(now)),
         ),
         with: {
             machine: true,

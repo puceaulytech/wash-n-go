@@ -2,6 +2,7 @@ import { db } from "@db/client.ts";
 import { laundromats, machines } from "@db/schema.ts";
 import { eq } from "drizzle-orm";
 import { json, Router } from "express";
+import { getAvailablesMachines } from "@booking";
 
 export const laundromatRouter = Router();
 laundromatRouter.use(json());
@@ -50,14 +51,14 @@ laundromatRouter.get("/:id", async (req, res) => {
         }
 
         // Get machines for this laundromat
-        const machinesList = await db
+        const machineList = await db
             .select()
             .from(machines)
             .where(eq(machines.laundromatId, id));
 
         res.json({
             ...laundromat[0],
-            machines: machinesList,
+            machines: machineList,
         });
     } catch (_error) {
         res.status(500).json({ error: "Failed to fetch laundromat" });
@@ -104,5 +105,28 @@ laundromatRouter.delete("/:id", async (req, res) => {
         res.json(laundromatToDelete[0]);
     } catch (_error) {
         res.status(500).json({ error: "Failed to delete laundromat" });
+    }
+});
+
+laundromatRouter.get("/:id/machines/available", async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        const laundromat = await db.select().from(laundromats).where(
+            eq(laundromats.id, id),
+        );
+
+        if (laundromat.length === 0) {
+            return res.status(404).json({ error: "Laundromat not found" });
+        }
+
+        const machineList = await getAvailablesMachines(laundromat[0]);
+
+        res.json({
+            machines: machineList,
+        });
+    } catch (_error) {
+        res.status(500).json({
+            error: "Failed to fetch available machines for laundromat",
+        });
     }
 });
