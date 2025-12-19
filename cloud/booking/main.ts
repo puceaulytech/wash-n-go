@@ -102,7 +102,11 @@ bookingRouter.get("/:id", async (req, res) => {
                 booker: true,
                 machine: {
                     with: {
-                        laundromat: true,
+                        laundromat: {
+                            columns: {
+                                apiKey: false,
+                            },
+                        },
                     },
                 },
             },

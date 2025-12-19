@@ -1,7 +1,8 @@
+import { eq, getTableColumns } from "drizzle-orm";
+import { json, Router } from "express";
+
 import { db } from "@db/client.ts";
 import { laundromats, machines } from "@db/schema.ts";
-import { eq } from "drizzle-orm";
-import { json, Router } from "express";
 import { getAvailablesMachines } from "@booking";
 
 export const laundromatRouter = Router();
@@ -9,7 +10,8 @@ laundromatRouter.use(json());
 
 laundromatRouter.get("/", async (_req, res) => {
     try {
-        const allLaundromats = await db.select().from(laundromats);
+        const { apiKey: _, ...columns } = getTableColumns(laundromats);
+        const allLaundromats = await db.select(columns).from(laundromats);
         res.json(allLaundromats);
     } catch (_error) {
         res.status(500).json({ error: "Failed to fetch laundromats" });
@@ -18,15 +20,16 @@ laundromatRouter.get("/", async (_req, res) => {
 
 laundromatRouter.post("/", async (req, res) => {
     try {
-        const { name, address } = req.body;
+        const { name, address, apiKey } = req.body;
 
-        if (!name || !address) {
+        if (!name || !address || !apiKey) {
             return res.status(400).json({ error: "Missing or invalid fields" });
         }
 
         const result = await db.insert(laundromats).values({
             name,
             address,
+            apiKey,
         }).$returningId();
 
         const newLaundromat = await db.select().from(laundromats).where(
@@ -42,7 +45,9 @@ laundromatRouter.post("/", async (req, res) => {
 laundromatRouter.get("/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id);
-        const laundromat = await db.select().from(laundromats).where(
+
+        const { apiKey: _, ...columns } = getTableColumns(laundromats);
+        const laundromat = await db.select(columns).from(laundromats).where(
             eq(laundromats.id, id),
         );
 
@@ -92,9 +97,11 @@ laundromatRouter.delete("/:id", async (req, res) => {
     try {
         const id = parseInt(req.params.id);
 
-        const laundromatToDelete = await db.select().from(laundromats).where(
-            eq(laundromats.id, id),
-        );
+        const { apiKey: _, ...columns } = getTableColumns(laundromats);
+        const laundromatToDelete = await db.select(columns).from(laundromats)
+            .where(
+                eq(laundromats.id, id),
+            );
 
         if (laundromatToDelete.length === 0) {
             return res.status(404).json({ error: "Laundromat not found" });
