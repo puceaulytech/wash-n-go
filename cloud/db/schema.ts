@@ -23,6 +23,7 @@ export const laundromats = mysqlTable("laundromats", {
     name: varchar({ length: 255 }).notNull(),
     address: varchar({ length: 255 }).notNull(),
     apiKey: varchar("api_key", { length: 255 }).notNull(),
+    fiwareRegistered: boolean("fiware_registered").notNull().default(false),
 });
 
 export const machineType = mysqlEnum("machine_type", ["washing", "drying"]);

@@ -3,6 +3,7 @@
         "authentication",
         "booking",
         "db",
+        "fiware",
         "utils"
     ],
     "fmt": {
@@ -12,7 +13,8 @@
     "imports": {
         "@booking": "./booking/exports.ts",
         "@db/": "./db/",
-        "drizzle-kit": "npm:drizzle-kit@^0.31.8",
-        "@utils/": "./utils/"
+        "@fiware": "./fiware/exports.ts",
+        "@utils/": "./utils/",
+        "drizzle-kit": "npm:drizzle-kit@^0.31.8"
     }
 }

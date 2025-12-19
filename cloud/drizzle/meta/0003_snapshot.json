@@ -1,0 +1,278 @@
+{
+    "version": "5",
+    "dialect": "mysql",
+    "id": "6ecfafa2-34e2-431f-88c5-faf23dfe6417",
+    "prevId": "1c956241-b996-466f-ae5f-f1e29a416f18",
+    "tables": {
+        "bookings": {
+            "name": "bookings",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "serial",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "machine_id": {
+                    "name": "machine_id",
+                    "type": "bigint unsigned",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "user_id": {
+                    "name": "user_id",
+                    "type": "bigint unsigned",
+                    "primaryKey": false,
+                    "notNull": false,
+                    "autoincrement": false
+                },
+                "start": {
+                    "name": "start",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "end": {
+                    "name": "end",
+                    "type": "datetime",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "booking_state": {
+                    "name": "booking_state",
+                    "type": "enum('created','completed','missed')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'created'"
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {
+                "bookings_machine_id_machines_id_fk": {
+                    "name": "bookings_machine_id_machines_id_fk",
+                    "tableFrom": "bookings",
+                    "tableTo": "machines",
+                    "columnsFrom": [
+                        "machine_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "bookings_user_id_users_id_fk": {
+                    "name": "bookings_user_id_users_id_fk",
+                    "tableFrom": "bookings",
+                    "tableTo": "users",
+                    "columnsFrom": [
+                        "user_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "bookings_id": {
+                    "name": "bookings_id",
+                    "columns": [
+                        "id"
+                    ]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "laundromats": {
+            "name": "laundromats",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "serial",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "name": {
+                    "name": "name",
+                    "type": "varchar(255)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "address": {
+                    "name": "address",
+                    "type": "varchar(255)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "api_key": {
+                    "name": "api_key",
+                    "type": "varchar(255)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "fiware_registered": {
+                    "name": "fiware_registered",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": false
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {},
+            "compositePrimaryKeys": {
+                "laundromats_id": {
+                    "name": "laundromats_id",
+                    "columns": [
+                        "id"
+                    ]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "machines": {
+            "name": "machines",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "serial",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "machine_type": {
+                    "name": "machine_type",
+                    "type": "enum('washing','drying')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "laundromat_id": {
+                    "name": "laundromat_id",
+                    "type": "bigint unsigned",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "cycle_price": {
+                    "name": "cycle_price",
+                    "type": "decimal(5,2)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {
+                "machines_laundromat_id_laundromats_id_fk": {
+                    "name": "machines_laundromat_id_laundromats_id_fk",
+                    "tableFrom": "machines",
+                    "tableTo": "laundromats",
+                    "columnsFrom": [
+                        "laundromat_id"
+                    ],
+                    "columnsTo": [
+                        "id"
+                    ],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "machines_id": {
+                    "name": "machines_id",
+                    "columns": [
+                        "id"
+                    ]
+                }
+            },
+            "uniqueConstraints": {},
+            "checkConstraint": {}
+        },
+        "users": {
+            "name": "users",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "serial",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": true
+                },
+                "name": {
+                    "name": "name",
+                    "type": "varchar(255)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "email": {
+                    "name": "email",
+                    "type": "varchar(255)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "is_admin": {
+                    "name": "is_admin",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": false
+                },
+                "score": {
+                    "name": "score",
+                    "type": "tinyint",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": 30
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {},
+            "compositePrimaryKeys": {
+                "users_id": {
+                    "name": "users_id",
+                    "columns": [
+                        "id"
+                    ]
+                }
+            },
+            "uniqueConstraints": {
+                "users_email_unique": {
+                    "name": "users_email_unique",
+                    "columns": [
+                        "email"
+                    ]
+                }
+            },
+            "checkConstraint": {}
+        }
+    },
+    "views": {},
+    "_meta": {
+        "schemas": {},
+        "tables": {},
+        "columns": {}
+    },
+    "internal": {
+        "tables": {},
+        "indexes": {}
+    }
+}

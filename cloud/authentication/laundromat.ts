@@ -4,6 +4,7 @@ import { json, Router } from "express";
 import { db } from "@db/client.ts";
 import { laundromats, machines } from "@db/schema.ts";
 import { getAvailablesMachines } from "@booking";
+import { registerServiceGroup } from "@fiware";
 
 export const laundromatRouter = Router();
 laundromatRouter.use(json());
@@ -32,11 +33,19 @@ laundromatRouter.post("/", async (req, res) => {
             apiKey,
         }).$returningId();
 
-        const newLaundromat = await db.select().from(laundromats).where(
+        const newLaundromat = (await db.select().from(laundromats).where(
             eq(laundromats.id, result[0].id),
-        );
+        ))[0];
 
-        res.status(201).json(newLaundromat[0]);
+        // FIWARE stuff
+        await registerServiceGroup(newLaundromat).then(
+            () =>
+                db.update(laundromats)
+                    .set({ fiwareRegistered: true })
+                    .where(eq(laundromats.id, newLaundromat.id)),
+        ).then(() => newLaundromat.fiwareRegistered = true).catch();
+
+        res.status(201).json(newLaundromat);
     } catch (_error) {
         res.status(500).json({ error: "Failed to create laundromat" });
     }
