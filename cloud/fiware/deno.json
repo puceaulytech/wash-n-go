@@ -1,0 +1,13 @@
+{
+    "tasks": {
+        "dev": "deno run --allow-net --allow-env --env-file=../.env main.ts"
+    },
+    "compilerOptions": {
+        "strict": true
+    },
+    "imports": {
+        "@types/express": "npm:@types/express@^5.0.6",
+        "drizzle-orm": "npm:drizzle-orm@^0.45.0",
+        "express": "npm:express@^5.2.1"
+    }
+}
