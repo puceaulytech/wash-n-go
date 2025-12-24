@@ -5,6 +5,7 @@ import { db } from "@db/client.ts";
 import { laundromats, machines } from "@db/schema.ts";
 import { Machine, NewMachine } from "@db/types.ts";
 import { isMachineAvailable } from "@booking";
+import { registerDevice } from "@fiware";
 
 export const machinesRouter = Router();
 machinesRouter.use(json());
@@ -48,12 +49,20 @@ machinesRouter.post("/", async (req, res) => {
             })
             .$returningId();
 
-        const newMachine = await db
+        const newMachine = (await db
             .select()
             .from(machines)
-            .where(eq(machines.id, result[0].id));
+            .where(eq(machines.id, result[0].id)))[0];
 
-        res.status(201).json(newMachine[0]);
+        // FIWARE stuff
+        await registerDevice(laundromat[0], newMachine).then(
+            () =>
+                db.update(machines)
+                    .set({ fiwareRegistered: true })
+                    .where(eq(machines.id, newMachine.id)),
+        ).then(() => newMachine.fiwareRegistered = true).catch();
+
+        res.status(201).json(newMachine);
     } catch (_error) {
         res.status(500).json({ error: "Failed to create machine" });
     }

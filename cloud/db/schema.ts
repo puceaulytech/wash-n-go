@@ -39,6 +39,7 @@ export const machines = mysqlTable("machines", {
         scale: 2,
         mode: "number",
     }).notNull(),
+    fiwareRegistered: boolean("fiware_registered").notNull().default(false),
 });
 
 export const bookingState = mysqlEnum("booking_state", [
