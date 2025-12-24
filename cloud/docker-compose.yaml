@@ -51,6 +51,8 @@ services:
       interval: 5s
     networks:
       - default
+    extra_hosts: # TODO: remove this once Deno services have been dockerized
+      - "host.docker.internal:host-gateway"
 
   # ======================
   # MongoDB

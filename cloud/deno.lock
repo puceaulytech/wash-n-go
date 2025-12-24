@@ -892,6 +892,13 @@
           "npm:drizzle-orm@0.45",
           "npm:mysql2@^3.15.3"
         ]
+      },
+      "fiware": {
+        "dependencies": [
+          "npm:@types/express@^5.0.6",
+          "npm:drizzle-orm@0.45",
+          "npm:express@^5.2.1"
+        ]
       }
     }
   }

@@ -4,7 +4,7 @@ import { json, Router } from "express";
 import { db } from "@db/client.ts";
 import { laundromats, machines } from "@db/schema.ts";
 import { getAvailablesMachines } from "@booking";
-import { registerServiceGroup } from "@fiware";
+import { createSubscription, registerServiceGroup } from "@fiware";
 
 export const laundromatRouter = Router();
 laundromatRouter.use(json());
@@ -44,6 +44,10 @@ laundromatRouter.post("/", async (req, res) => {
                     .set({ fiwareRegistered: true })
                     .where(eq(laundromats.id, newLaundromat.id)),
         ).then(() => newLaundromat.fiwareRegistered = true).catch();
+
+        await createSubscription(newLaundromat).catch((error) =>
+            console.log(error)
+        );
 
         res.status(201).json(newLaundromat);
     } catch (_error) {

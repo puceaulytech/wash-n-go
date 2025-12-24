@@ -90,3 +90,29 @@ export async function getUserActiveBookings(
 
     return { user, activeBookings: bookingList };
 }
+
+/*
+ * This function takes an ID contrary to other functions above because
+ * this is only called from the subscription handler (Fiware) and a non
+ * existing machine will just return no booking which is handled the same.
+ * Also theoretically a machine can only have a single booking at a time.
+ */
+export async function getMachineActiveBooking(
+    machineId: number,
+    minutes = 5,
+): Promise<Booking | undefined> {
+    const now = new Date();
+    const windowStart = new Date(now.getTime() + minutes * 60000);
+
+    const bookingList = await db
+        .select()
+        .from(bookings)
+        .where(and(
+            eq(bookings.machineId, machineId),
+            lte(bookings.start, dateToMySQLDatetime(windowStart)),
+            gte(bookings.start, dateToMySQLDatetime(now)),
+        ))
+        .limit(1);
+
+    return bookingList[0];
+}
