@@ -55,7 +55,7 @@ machinesRouter.post("/", async (req, res) => {
             .where(eq(machines.id, result[0].id)))[0];
 
         // FIWARE stuff
-        await registerDevice(laundromat[0], newMachine).then(
+        await registerDevice(newMachine).then(
             () =>
                 db.update(machines)
                     .set({ fiwareRegistered: true })

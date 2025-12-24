@@ -6,14 +6,14 @@ const IOT_AGENT_URL = "http://localhost:4041";
 const IOT_AGENT_SERVICES_URI = "/iot/services";
 const IOT_AGENT_DEVICES_URI = "/iot/devices";
 
-export const getServiceName = (laundromat: Laundromat) =>
-    `laundro_${laundromat.id}`;
+export const getServiceName = (info: Laundromat | Machine) =>
+    "laundromatId" in info ? `laundro_${info.laundromatId}` : `laundro_${info.id}`;
 
 export const getDeviceId = (machine: Machine) =>
     `${machine.type}_${machine.id}`;
 
-export const getDeviceName = (laundromat: Laundromat, machine: Machine) =>
-    `${getServiceName(laundromat)}_${getDeviceId(machine)}`;
+export const getDeviceName = (machine: Machine) =>
+    `${getServiceName(machine)}_${getDeviceId(machine)}`;
 
 export async function registerServiceGroup(laundromat: Laundromat) {
     try {
@@ -48,7 +48,7 @@ export async function registerServiceGroup(laundromat: Laundromat) {
     }
 }
 
-export async function registerDevice(laundromat: Laundromat, machine: Machine) {
+export async function registerDevice(machine: Machine) {
     try {
         const response = await fetch(
             IOT_AGENT_URL + IOT_AGENT_DEVICES_URI,
@@ -56,14 +56,14 @@ export async function registerDevice(laundromat: Laundromat, machine: Machine) {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    "fiware-service": getServiceName(laundromat),
+                    "fiware-service": getServiceName(machine),
                     "fiware-servicepath": "/machines",
                 },
                 body: JSON.stringify({
                     devices: [{
                         "device_id": getDeviceId(machine),
                         "entity_name": `Machine:${
-                            getDeviceName(laundromat, machine)
+                            getDeviceName(machine)
                         }`,
                         "entity_type": "Machine",
                         protocol: "PDI-IoTA-UltraLight",
