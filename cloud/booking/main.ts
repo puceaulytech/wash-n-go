@@ -123,6 +123,21 @@ bookingRouter.get("/:id", async (req, res) => {
     }
 });
 
+//GET all bookings for a specific laundromat
+bookingRouter.get("/:laundromatId", async (req, res) => {
+    try {
+        const laundromatId = parseInt(req.params.laundromatId);
+        const bookingsList = await db
+            .select()
+            .from(bookings)
+            .innerJoin(machines, eq(bookings.machineId, machines.id))
+            .where(eq(machines.laundromatId, laundromatId));
+        res.json(bookingsList);
+    } catch (_error) {
+        res.status(500).json({ error: "Failed to fetch bookings" });
+    }
+});
+
 app.use("/api/bookings", bookingRouter);
 
 app.listen(PORT);

@@ -2,7 +2,7 @@ import { eq, getTableColumns } from "drizzle-orm";
 import { json, Router } from "express";
 
 import { db } from "@db/client.ts";
-import { laundromats, machines } from "@db/schema.ts";
+import { laundromats, machines, bookings } from "@db/schema.ts";
 import { getAvailablesMachines } from "@booking";
 import { createSubscription, registerServiceGroup } from "@fiware";
 
@@ -149,4 +149,57 @@ laundromatRouter.get("/:id/machines/available", async (req, res) => {
             error: "Failed to fetch available machines for laundromat",
         });
     }
+});
+
+laundromatRouter.get("/:id/machines/available/:day", async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        const day = req.params.day;
+
+        const laundromatCapacity = await db
+            .select()
+            .from(machines)
+            .where(eq(machines.laundromatId, id));
+
+        const laundromatBookingsForDay = await db
+            .select()
+            .from(bookings)
+            .innerJoin(machines, eq(bookings.machineId, machines.id))
+            .where(eq(machines.laundromatId, id))
+            .where(bookings.start.gte(`${day} 00:00:00`).and(bookings.start.lt(`${day} 23:59:59`)));
+
+        let switchPoints = ["00:00:00"];
+        for (const booking of laundromatBookingsForDay) {
+            const startTime = booking.bookings.start.split(" ")[1];
+            const endTime = booking.bookings.end.split(" ")[1];
+            if(!switchPoints.includes(startTime)) { switchPoints.push(startTime); }
+            if(!switchPoints.includes(endTime)) { switchPoints.push(endTime); }
+        }
+        switchPoints.push("23:59:59");
+        switchPoints.sort();
+
+        let availability = [];
+        for (let i = 0; i < switchPoints.length - 1; i++) {
+            const interval_start = `${day} ${switchPoints[i]}`;
+            const interval_end = `${day} ${switchPoints[i + 1]}`;
+
+            const bookingsInInterval = laundromatBookingsForDay.filter((b) =>
+                !(b.bookings.end <= interval_start ||
+                  b.bookings.start >= interval_end)
+            );
+
+            availability.push(laundromatCapacity.length - bookingsInInterval.length);
+        }
+
+        res.json({
+            switchPoints: switchPoints,
+            availability: availability,
+        });
+
+    } catch (_error) {
+        res.status(500).json({
+            error: "Failed to fetch available machines for laundromat",
+        });
+    }
+
 });
