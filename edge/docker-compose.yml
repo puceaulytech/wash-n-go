@@ -47,6 +47,20 @@ services:
       - mosquitto
     restart: unless-stopped
 
+  # FIWARE Bridge Service
+  fiware-bridge-laundry-a:
+    build:
+      context: ./fiware_bridge
+      dockerfile: Dockerfile
+    container_name: wash-n-go-fiware-bridge-laundry-a
+    volumes:
+      - ./fiware_bridge/configs/laundry-a:/app/config:ro
+    networks:
+      - default
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+
   # NFC Service
   nfc-service:
     build:
@@ -54,11 +68,11 @@ services:
       dockerfile: Dockerfile
     container_name: nfc-service
     volumes:
-      - ./booking/data:/app/data:ro  # Read-only access to bookings data
+      - ./booking/data:/app/data:ro # Read-only access to bookings data
       - ./NFC/config.json:/app/config.json
     environment:
       - CONFIG_PATH=/app/config.json
-    network_mode: host  # Use host network to access localhost MQTT broker
+    network_mode: host # Use host network to access localhost MQTT broker
     stdin_open: true
     tty: true
     depends_on:

@@ -35,7 +35,7 @@ TOPIC_TEMP  = f"{TOPIC_PREFIX}/sensors/temperature"
 TOPIC_LOCK  = f"{TOPIC_PREFIX}/sensors/lock"
 TOPIC_IMU   = f"{TOPIC_PREFIX}/sensors/imu"
 
-CLIENT_ID   = "python-publisher"
+CLIENT_ID   = f"python-publisher-{random.randint(0, 1000000)}"
 
 PUBLISH_PERIOD_IMU   = 0.2   # 5 Hz
 PUBLISH_PERIOD_OTHER = 1.0    # 1 Hz for temp & lock
@@ -113,19 +113,19 @@ class IMUSimulator:
         return sample
 
 
-def on_connect(client, userdata, flags, rc):
+def on_connect(client, userdata, flags, rc, properties):
     if rc == 0:
         print("Connected to MQTT broker!")
     else:
         print(f"Failed to connect, return code {rc}")
 
-def on_publish(client, userdata, mid):
+def on_publish(client, userdata, mid, reason_code, properties):
     # Warning: with QoS=1 at 50 Hz this will be spammy
     print(f"Message {mid} published")
 
 def main():
     imu = IMUSimulator()
-    client = mqtt.Client(client_id=CLIENT_ID)
+    client = mqtt.Client(client_id=CLIENT_ID, callback_api_version=mqtt.CallbackAPIVersion.VERSION2)
 
     client.on_connect = on_connect
     client.on_publish = on_publish
