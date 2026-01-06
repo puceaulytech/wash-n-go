@@ -1,11 +1,9 @@
 import { Laundromat, Machine } from "@db/types.ts";
 
-// TODO: replace with Docker hostnames
-const CONTEXT_BROKER_URL_DOCKER = "http://orion:1026";
-const CONTEXT_BROKER_URL = "http://localhost:1026";
+const CONTEXT_BROKER_URL = "http://orion:1026";
 const CONTEXT_BROKER_SUBSCRIPTION_URI = "/v2/subscriptions";
 
-const IOT_AGENT_URL = "http://localhost:4041";
+const IOT_AGENT_URL = "http://iot-agent:4041";
 const IOT_AGENT_SERVICES_URI = "/iot/services";
 const IOT_AGENT_DEVICES_URI = "/iot/devices";
 
@@ -34,7 +32,7 @@ export async function registerServiceGroup(laundromat: Laundromat) {
                 body: JSON.stringify({
                     services: [{
                         apikey: laundromat.apiKey,
-                        cbroker: CONTEXT_BROKER_URL_DOCKER,
+                        cbroker: CONTEXT_BROKER_URL,
                         "entity_type": "Machine",
                         resource: "",
                     }],
@@ -143,8 +141,7 @@ export async function createSubscription(laundromat: Laundromat) {
                     },
                     notification: {
                         http: {
-                            // TODO: change this when dockerizing service
-                            url: "http://host.docker.internal:8100/events/cycle",
+                            url: "http://fiware:8100/events/cycle",
                         },
                         attrs: ["working"],
                         attrsFormat: "keyValues",
