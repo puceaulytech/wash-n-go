@@ -280,6 +280,40 @@ This API provides functionality for managing users, laundromats, machines, and b
 
 ---
 
+### Get machine availability for a specific day
+
+**GET** `/api/laundromats/:id/machines/available/:day`
+
+**URL Parameters:**
+
+* `id` – Laundromat ID
+* `day` – Date in `YYYY-MM-DD` format
+
+**Response:**
+
+```json
+{
+  "switchPoints": [
+    "00:00:00",
+    "08:00:00",
+    "09:30:00",
+    "11:00:00",
+    "23:59:59"
+  ],
+  "availability": [
+    5,
+    3,
+    4,
+    5
+  ]
+}
+```
+
+* `switchPoints` – key times when bookings start or end
+* `availability` – number of machines available between each consecutive switch point
+
+---
+
 ## Machines
 
 ### Get all machines
@@ -488,3 +522,39 @@ This API provides functionality for managing users, laundromats, machines, and b
   }
 }
 ```
+
+---
+
+### Get all bookings for a laundromat
+
+**GET** `/api/bookings/:laundromatId`
+
+**URL Parameters:**
+
+* `laundromatId` – Laundromat ID
+
+**Response:**
+
+```json
+[
+  {
+    "id": 101,
+    "userId": 1,
+    "machineId": 5,
+    "start": "2026-01-01T10:00:00.000Z",
+    "end": "2026-01-01T11:00:00.000Z",
+    "booker": {
+      "id": 1,
+      "name": "John Doe",
+      "email": "john@example.com"
+    },
+    "machine": {
+      "id": 5,
+      "type": "Washing Machine",
+      "laundromatId": 1
+    }
+  }
+]
+```
+
+* Returns **all bookings for every machine in the laundromat**
