@@ -30,9 +30,9 @@ BROKER_HOST   = config.get("broker_host", "localhost")
 BROKER_PORT   = config.get("broker_port", 1883)
 TOPIC_PREFIX  = config.get("topic_prefix", "test")
 
-TOPIC_IMU     = f"{TOPIC_PREFIX}/sensors/imu"
-TOPIC_TEMP    = f"{TOPIC_PREFIX}/sensors/temperature"
-TOPIC_LOCK    = f"{TOPIC_PREFIX}/sensors/lock"
+TOPIC_IMU     = f"{TOPIC_PREFIX}/+/sensors/imu"
+TOPIC_TEMP    = f"{TOPIC_PREFIX}/+/sensors/temperature"
+TOPIC_LOCK    = f"{TOPIC_PREFIX}/+/sensors/lock"
 TOPIC_AGGR    = f"{TOPIC_PREFIX}/sensors/aggr"
 
 CLIENT_ID     = "python-aggregator"
@@ -47,7 +47,7 @@ temp_samples = []  # list of float temperature values
 lock_samples = []  # list of int 0/1
 
 
-def on_connect(client, userdata, flags, rc):
+def on_connect(client, userdata, flags, rc, properties):
     if rc == 0:
         print("Connected to MQTT broker!")
 
@@ -68,18 +68,18 @@ def on_message(client, userdata, msg):
         return
 
     with agg_lock:
-        if msg.topic == TOPIC_IMU:
+        if msg.topic.endswith("/sensors/imu"):
             imu_samples.append({
                 "accel": payload.get("accel", {}),
                 "gyro": payload.get("gyro", {}),
             })
 
-        elif msg.topic == TOPIC_TEMP:
+        elif msg.topic.endswith("/sensors/temperature"):
             value = payload.get("value")
             if isinstance(value, (int, float)):
                 temp_samples.append(float(value))
 
-        elif msg.topic == TOPIC_LOCK:
+        elif msg.topic.endswith("/sensors/lock"):
             value = payload.get("value")
             if value in (0, 1):
                 lock_samples.append(int(value))
@@ -173,7 +173,7 @@ def compute_aggregates_and_reset():
     return aggr
 
 def main():
-    client = mqtt.Client(client_id=CLIENT_ID)
+    client = mqtt.Client(client_id=CLIENT_ID, callback_api_version=mqtt.CallbackAPIVersion.VERSION2)
     client.on_connect = on_connect
     client.on_message = on_message
 
