@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wash'n'Go - Laverie Connectée</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f3f4f6;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 40px;
+        }
+
+        .login-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: #6b7280;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .link-button {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: underline;
+            padding: 8px;
+        }
+
+        .text-center {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 16px;
+        }
+
+        .navbar-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .nav-btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .nav-btn-danger {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .nav-btn-danger:hover {
+            background: #fee2e2;
+        }
+
+        .user-rating {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        /* Main Content */
+        .main-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .grid-5 {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .option-btn {
+            padding: 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.selected {
+            border-color: #667eea;
+            background: #eff6ff;
+        }
+
+        .option-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .option-subtitle {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .machine-icon {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .machine-name {
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .slot-btn {
+            padding: 16px 12px;
+            border: 2px solid #10b981;
+            border-radius: 10px;
+            background: #ecfdf5;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .slot-btn:hover {
+            background: #d1fae5;
+            transform: scale(1.05);
+        }
+
+        .slot-btn.selected {
+            background: #10b981;
+            border-color: #059669;
+            color: white;
+        }
+
+        .slot-time {
+            font-weight: 700;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .slot-price {
+            font-size: 20px;
+            font-weight: 700;
+            color: #10b981;
+            margin: 4px 0;
+        }
+
+        .slot-btn.selected .slot-price {
+            color: white;
+        }
+
+        .slot-info {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .slot-btn.selected .slot-info {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .slot-machines {
+            font-size: 12px;
+            font-weight: 600;
+            color: #059669;
+            margin-top: 4px;
+        }
+
+        .slot-btn.selected .slot-machines {
+            color: rgba(255, 255, 255, 0.95);
+        }
+
+        .reservation-summary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 32px;
+            border-radius: 16px;
+            margin-top: 24px;
+        }
+
+        .summary-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .summary-details {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .summary-value {
+            font-weight: 700;
+        }
+
+        .btn-validate {
+            width: 100%;
+            padding: 16px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-validate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* History Page */
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .rating-card {
+            background: white;
+            padding: 16px 20px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rating-info {
+            text-align: right;
+        }
+
+        .rating-label {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .rating-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .reservation-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .reservation-left {
+            display: flex;
+            gap: 20px;
+        }
+
+        .reservation-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+
+        .icon-washer {
+            background: #eff6ff;
+        }
+
+        .icon-dryer {
+            background: #fff7ed;
+        }
+
+        .reservation-details {
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .reservation-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .reservation-right {
+            text-align: right;
+        }
+
+        .reservation-price {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-completed {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-5 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .navbar-actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="logo-circle">💧</div>
+                <h1 class="login-title">Wash'n'Go</h1>
+                <p class="login-subtitle">Votre laverie connectée</p>
+            </div>
+
+            <div id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="loginEmail" class="form-input" placeholder="votre.email@etudiant.fr">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="••••••••">
+                </div>
+                <button class="btn-primary" onclick="handleLogin()">Se connecter</button>
+                <div class="text-center">
+                    <button class="link-button" onclick="showForgotPassword()">Mot de passe oublié ?</button><br>
+                    <button class="link-button" onclick="showRegister()">Créer un compte</button>
+                </div>
+            </div>
+
+            <div id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label class="form-label">Nom complet</label>
+                    <input type="text" id="registerName" class="form-input" placeholder="Jean Dupont">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="registerEmail" class="form-input" placeholder="votre.email@etudiant.fr">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mot de passe</label>
+                    <input type="password" id="registerPassword" class="form-input" placeholder="••••••••">
+                </div>
+                <button class="btn-primary" onclick="handleRegister()">Créer mon compte</button>
+                <div class="text-center">
+                    <button class="link-button" onclick="showLogin()">Retour à la connexion</button>
+                </div>
+            </div>
+
+            <div id="forgotForm" class="hidden">
+                <p style="color: #6b7280; margin-bottom: 20px; font-size: 14px;">
+                    Entrez votre email et nous vous enverrons un lien pour réinitialiser votre mot de passe.
+                </p>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="forgotEmail" class="form-input" placeholder="votre.email@etudiant.fr">
+                </div>
+                <button class="btn-primary" onclick="handleForgotPassword()">Envoyer le lien</button>
+                <div class="text-center">
+                    <button class="link-button" onclick="showLogin()">Retour à la connexion</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOOKING PAGE -->
+    <div id="bookingPage" class="hidden">
+        <nav class="navbar">
+            <div class="navbar-content">
+                <div class="navbar-brand">
+                    <span>💧</span>
+                    <span>Wash'n'Go</span>
+                </div>
+                <div class="navbar-actions">
+                    <div class="user-rating">
+                        <span>⭐</span>
+                        <span id="userRating">0.0</span>/5
+                    </div>
+                    <button class="nav-btn nav-btn-secondary" onclick="showHistory()">📜 Historique</button>
+                    <button class="nav-btn nav-btn-danger" onclick="logout()">🚪 Déconnexion</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="main-container">
+            <h2 class="page-title">Nouvelle réservation</h2>
+
+            <!-- Step 1: Laundry Selection -->
+            <div class="card">
+                <h3 class="card-title">📍 1. Choisir une laverie</h3>
+                <div class="grid-3" id="laundryList"></div>
+            </div>
+
+            <!-- Step 2: Date Selection -->
+            <div id="dateCard" class="card hidden">
+                <h3 class="card-title">📅 2. Choisir une date</h3>
+                <input type="date" id="dateInput" class="form-input" onchange="handleDateChange()">
+            </div>
+
+            <!-- Step 3: Machine Type -->
+            <div id="machineCard" class="card hidden">
+                <h3 class="card-title">🔧 3. Type de machine</h3>
+                <div class="grid-2">
+                    <button class="option-btn" onclick="selectMachineType('washer')">
+                        <div class="machine-icon">🌊</div>
+                        <div class="machine-name">Lave-linge</div>
+                    </button>
+                    <button class="option-btn" onclick="selectMachineType('dryer')">
+                        <div class="machine-icon">🔥</div>
+                        <div class="machine-name">Sèche-linge</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: Program Selection -->
+            <div id="programCard" class="card hidden">
+                <h3 class="card-title">⚙️ 4. Programme</h3>
+                <div id="programList"></div>
+            </div>
+
+            <!-- Step 5: Time Slot Selection -->
+            <div id="slotCard" class="card hidden">
+                <h3 class="card-title">🕐 5. Créneaux disponibles</h3>
+                <div class="grid-5" id="slotList"></div>
+            </div>
+
+            <!-- Reservation Summary -->
+            <div id="summaryCard" class="hidden">
+                <div class="reservation-summary">
+                    <h3 class="summary-title">📋 Récapitulatif de votre réservation</h3>
+                    <div class="summary-details" id="summaryDetails"></div>
+                    <button class="btn-validate" onclick="confirmReservation()">✓ Valider la réservation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HISTORY PAGE -->
+    <div id="historyPage" class="hidden">
+        <nav class="navbar">
+            <div class="navbar-content">
+                <div class="navbar-brand">
+                    <span>💧</span>
+                    <span>Wash'n'Go</span>
+                </div>
+                <div class="navbar-actions">
+                    <button class="nav-btn nav-btn-secondary" onclick="showBooking()">+ Nouvelle réservation</button>
+                    <button class="nav-btn nav-btn-danger" onclick="logout()">🚪 Déconnexion</button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="main-container">
+            <div class="history-header">
+                <h2 class="page-title">Historique des réservations</h2>
+                <div class="rating-card">
+                    <span style="font-size: 24px;">⭐</span>
+                    <div class="rating-info">
+                        <div class="rating-label">Votre note</div>
+                        <div class="rating-value" id="historyRating">0.0/5</div>
+                    </div>
+                </div>
+            </div>
+            <div id="reservationList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Data structures
+        const LAUNDRIES = [
+            { id: 1, name: 'Résidence Crous Centre', address: '12 Rue des Étudiants', washer: 8, dryer: 6 },
+            { id: 2, name: 'Résidence Crous Nord', address: '45 Avenue Universitaire', washer: 6, dryer: 4 },
+            { id: 3, name: 'Résidence Crous Sud', address: '78 Boulevard des Campus', washer: 10, dryer: 8 }
+        ];
+
+        const PROGRAMS = {
+            washer: [
+                { id: 'w1', name: 'Coton 60°C', duration: 90, basePrice: 3.50 },
+                { id: 'w2', name: 'Coton 40°C', duration: 75, basePrice: 3.00 },
+                { id: 'w3', name: 'Synthétique 40°C', duration: 60, basePrice: 2.50 },
+                { id: 'w4', name: 'Délicat 30°C', duration: 45, basePrice: 2.00 },
+                { id: 'w5', name: 'Rapide 30°C', duration: 30, basePrice: 1.50 }
+            ],
+            dryer: [
+                { id: 'd1', name: 'Coton sec', duration: 60, basePrice: 2.50 },
+                { id: 'd2', name: 'Coton prêt à ranger', duration: 45, basePrice: 2.00 },
+                { id: 'd3', name: 'Synthétique', duration: 40, basePrice: 1.80 },
+                { id: 'd4', name: 'Délicat', duration: 30, basePrice: 1.50 }
+            ]
+        };
+
+        // State
+        let currentUser = null;
+        let reservations = [
+            {
+                id: 1,
+                laundryId: 1,
+                laundry: 'Résidence Crous Centre',
+                date: '2026-01-08',
+                time: '14:00',
+                machineType: 'washer',
+                program: 'Coton 40°C',
+                duration: 75,
+                price: 3.00,
+                status: 'confirmed'
+            },
+            {
+                id: 2,
+                laundryId: 2,
+                laundry: 'Résidence Crous Nord',
+                date: '2026-01-02',
+                time: '18:30',
+                machineType: 'dryer',
+                program: 'Coton sec',
+                duration: 60,
+                price: 3.00,
+                status: 'completed'
+            }
+        ];
+
+        let bookingState = {
+            laundry: null,
+            date: null,
+            machineType: null,
+            program: null,
+            slot: null
+        };
+
+        // Login functions
+        function showLogin() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('forgotForm').classList.add('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('forgotForm').classList.add('hidden');
+        }
+
+        function showForgotPassword() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('forgotForm').classList.remove('hidden');
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (email && password) {
+                currentUser = {
+                    name: 'Utilisateur',
+                    email: email,
+                    rating: 4.2
+                };
+                showBooking();
+            } else {
+                alert('Veuillez remplir tous les champs');
+            }
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            if (name && email && password) {
+                currentUser = {
+                    name: name,
+                    email: email,
+                    rating: 5.0
+                };
+                showBooking();
+            } else {
+                alert('Veuillez remplir tous les champs');
+            }
+        }
+
+        function handleForgotPassword() {
+            const email = document.getElementById('forgotEmail').value;
+            if (email) {
+                alert('Un email de réinitialisation a été envoyé à ' + email);
+                showLogin();
+            } else {
+                alert('Veuillez entrer votre email');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            bookingState = { laundry: null, date: null, machineType: null, program: null, slot: null };
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('bookingPage').classList.add('hidden');
+            document.getElementById('historyPage').classList.add('hidden');
+            showLogin();
+        }
+
+        // Navigation
+        function showBooking() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('bookingPage').classList.remove('hidden');
+            document.getElementById('historyPage').classList.add('hidden');
+            document.getElementById('userRating').textContent = currentUser.rating.toFixed(1);
+            renderLaundries();
+            
+            // Set min and max dates
+            const today = new Date().toISOString().split('T')[0];
+            const maxDate = new Date();
+            maxDate.setDate(maxDate.getDate() + 14);
+            const maxDateStr = maxDate.toISOString().split('T')[0];
+            document.getElementById('dateInput').min = today;
+            document.getElementById('dateInput').max = maxDateStr;
+        }
+
+        function showHistory() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('bookingPage').classList.add('hidden');
+            document.getElementById('historyPage').classList.remove('hidden');
+            document.getElementById('historyRating').textContent = currentUser.rating.toFixed(1) + '/5';
+            renderHistory();
+        }
+
+        // Booking functions
+        function renderLaundries() {
+            const list = document.getElementById('laundryList');
+            list.innerHTML = LAUNDRIES.map(l => `
+                <button class="option-btn ${bookingState.laundry === l.id ? 'selected' : ''}" 
+                        onclick="selectLaundry(${l.id})">
+                    <div class="option-title">${l.name}</div>
+                    <div class="option-subtitle">${l.address}</div>
+                    <div style="margin-top: 12px; font-size: 12px; color: #6b7280;">
+                        🌊 ${l.washer} LL • 🔥 ${l.dryer} SL
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function selectLaundry(id) {
+            bookingState.laundry = id;
+            bookingState.date = null;
+            bookingState.machineType = null;
+            bookingState.program = null;
+            bookingState.slot = null;
+            renderLaundries();
+            document.getElementById('dateCard').classList.remove('hidden');
+            document.getElementById('machineCard').classList.add('hidden');
+            document.getElementById('programCard').classList.add('hidden');
+            document.getElementById('slotCard').classList.add('hidden');
+            document.getElementById('summaryCard').classList.add('hidden');
+            document.getElementById('dateInput').value = '';
+        }
+
+        function handleDateChange() {
+            bookingState.date = document.getElementById('dateInput').value;
+            bookingState.machineType = null;
+            bookingState.program = null;
+            bookingState.slot = null;
+            if (bookingState.date) {
+                document.getElementById('machineCard').classList.remove('hidden');
+            }
+            document.getElementById('programCard').classList.add('hidden');
+            document.getElementById('slotCard').classList.add('hidden');
+            document.getElementById('summaryCard').classList.add('hidden');
+        }
+
+        function selectMachineType(type) {
+            bookingState.machineType = type;
+            bookingState.program = null;
+            bookingState.slot = null;
+            
+            // Update UI
+            document.querySelectorAll('#machineCard .option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.closest('.option-btn').classList.add('selected');
+            
+            renderPrograms();
+            document.getElementById('programCard').classList.remove('hidden');
+            document.getElementById('slotCard').classList.add('hidden');
+            document.getElementById('summaryCard').classList.add('hidden');
+        }
+
+        function renderPrograms() {
+            const list = document.getElementById('programList');
+            const programs = PROGRAMS[bookingState.machineType];
+            
+            list.innerHTML = programs.map(p => `
+                <button class="option-btn ${bookingState.program === p.id ? 'selected' : ''}" 
+                        onclick="selectProgram('${p.id}')" 
+                        style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div class="option-title">${p.name}</div>
+                        <div class="option-subtitle">${p.duration} minutes</div>
+                    </div>
+                    <div style="font-size: 24px; font-weight: 700; color: #667eea;">
+                        ${p.basePrice.toFixed(2)}€
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function selectProgram(id) {
+            bookingState.program = id;
+            bookingState.slot = null;
+            renderPrograms();
+            renderSlots();
+            document.getElementById('slotCard').classList.remove('hidden');
+            document.getElementById('summaryCard').classList.add('hidden');
+        }
+
+        function calculateAvailability(hour, minute, duration) {
+            const laundry = LAUNDRIES.find(l => l.id === bookingState.laundry);
+            const totalMachines = bookingState.machineType === 'washer' ? laundry.washer : laundry.dryer;
+            
+            const startTime = hour * 60 + minute;
+            const endTime = startTime + duration;
+            
+            // Count overlapping reservations
+            let maxOccupied = 0;
+            
+            for (let t = startTime; t < endTime; t++) {
+                let occupied = 0;
+                
+                reservations.forEach(res => {
+                    if (res.laundryId === bookingState.laundry && 
+                        res.date === bookingState.date && 
+                        res.machineType === bookingState.machineType) {
+                        
+                        const [resHour, resMin] = res.time.split(':').map(Number);
+                        const resStart = resHour * 60 + resMin;
+                        const resEnd = resStart + res.duration;
+                        
+                        if (t >= resStart && t < resEnd) {
+                            occupied++;
+                        }
+                    }
+                });
+                
+                maxOccupied = Math.max(maxOccupied, occupied);
+            }
+            
+            return totalMachines - maxOccupied;
+        }
+
+        function renderSlots() {
+            const list = document.getElementById('slotList');
+            const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
+            const slots = [];
+            
+            const selectedDate = new Date(bookingState.date + 'T00:00:00');
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const isToday = selectedDate.getTime() === today.getTime();
+            const currentHour = new Date().getHours();
+            
+            for (let hour = 8; hour < 22; hour++) {
+                if (isToday && hour <= currentHour) continue;
+                
+                for (let min of [0, 30]) {
+                    const available = calculateAvailability(hour, min, program.duration);
+                    
+                    if (available > 0) {
+                        const time = `${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
+                        
+                        let multiplier = 1.0;
+                        let rateType = 'Normal';
+                        
+                        if (hour >= 22 || hour <= 6) {
+                            multiplier = 0.8;
+                            rateType = 'Heures creuses (-20%)';
+                        } else if (hour >= 18 && hour < 22) {
+                            multiplier = 1.2;
+                            rateType = 'Heures pleines (+20%)';
+                        }
+                        
+                        slots.push({
+                            time,
+                            available,
+                            price: (program.basePrice * multiplier).toFixed(2),
+                            rateType
+                        });
+                    }
+                }
+            }
+            
+            list.innerHTML = slots.map(s => `
+                <button class="slot-btn ${bookingState.slot?.time === s.time ? 'selected' : ''}" 
+                        onclick='selectSlot(${JSON.stringify(s)})'>
+                    <div class="slot-time">${s.time}</div>
+                    <div class="slot-price">${s.price}€</div>
+                    <div class="slot-info">${s.rateType}</div>
+                    <div class="slot-machines">${s.available} machine${s.available > 1 ? 's' : ''}</div>
+                </button>
+            `).join('');
+        }
+
+        function selectSlot(slot) {
+            bookingState.slot = slot;
+            renderSlots();
+            renderSummary();
+            document.getElementById('summaryCard').classList.remove('hidden');
+            document.getElementById('summaryCard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderSummary() {
+            const laundry = LAUNDRIES.find(l => l.id === bookingState.laundry);
+            const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
+            const machineTypeName = bookingState.machineType === 'washer' ? 'Lave-linge' : 'Sèche-linge';
+            
+            const dateObj = new Date(bookingState.date + 'T00:00:00');
+            const dateStr = dateObj.toLocaleDateString('fr-FR', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            
+            const [hours, minutes] = bookingState.slot.time.split(':').map(Number);
+            const endTime = new Date();
+            endTime.setHours(hours);
+            endTime.setMinutes(minutes + program.duration);
+            const endTimeStr = endTime.toTimeString().slice(0, 5);
+            
+            document.getElementById('summaryDetails').innerHTML = `
+                <div class="summary-row">
+                    <span class="summary-label">Laverie</span>
+                    <span class="summary-value">${laundry.name}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Date</span>
+                    <span class="summary-value">${dateStr}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Horaire</span>
+                    <span class="summary-value">${bookingState.slot.time} - ${endTimeStr}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Type de machine</span>
+                    <span class="summary-value">${machineTypeName}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Programme</span>
+                    <span class="summary-value">${program.name} (${program.duration} min)</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Tarification</span>
+                    <span class="summary-value">${bookingState.slot.rateType}</span>
+                </div>
+                <div class="summary-row" style="font-size: 20px; padding-top: 16px;">
+                    <span class="summary-label">Prix total</span>
+                    <span class="summary-value">${bookingState.slot.price}€</span>
+                </div>
+            `;
+        }
+
+        function confirmReservation() {
+            const laundry = LAUNDRIES.find(l => l.id === bookingState.laundry);
+            const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
+            
+            const newReservation = {
+                id: Date.now(),
+                laundryId: bookingState.laundry,
+                laundry: laundry.name,
+                date: bookingState.date,
+                time: bookingState.slot.time,
+                machineType: bookingState.machineType,
+                program: program.name,
+                duration: program.duration,
+                price: parseFloat(bookingState.slot.price),
+                status: 'confirmed'
+            };
+            
+            reservations.unshift(newReservation);
+            
+            alert('✓ Réservation confirmée !\n\nRendez-vous le ' + bookingState.date + ' à ' + bookingState.slot.time + '\n\nPrix : ' + bookingState.slot.price + '€');
+            
+            bookingState = { laundry: null, date: null, machineType: null, program: null, slot: null };
+            showBooking();
+        }
+
+        // History functions
+        function renderHistory() {
+            const list = document.getElementById('reservationList');
+            
+            if (reservations.length === 0) {
+                list.innerHTML = `
+                    <div class="card" style="text-align: center; padding: 60px 20px;">
+                        <div style="font-size: 64px; margin-bottom: 20px;">📜</div>
+                        <h3 style="font-size: 20px; margin-bottom: 12px;">Aucune réservation</h3>
+                        <p style="color: #6b7280; margin-bottom: 24px;">Vous n'avez pas encore effectué de réservation</p>
+                        <button class="btn-primary" onclick="showBooking()" style="max-width: 300px; margin: 0 auto;">
+                            Faire une réservation
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            list.innerHTML = reservations.map(r => {
+                const dateObj = new Date(r.date + 'T00:00:00');
+                const dateStr = dateObj.toLocaleDateString('fr-FR', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                
+                const icon = r.machineType === 'washer' ? '🌊' : '🔥';
+                const iconClass = r.machineType === 'washer' ? 'icon-washer' : 'icon-dryer';
+                const statusClass = r.status === 'confirmed' ? 'status-confirmed' : 'status-completed';
+                const statusText = r.status === 'confirmed' ? 'À venir' : 'Terminée';
+                
+                return `
+                    <div class="reservation-card">
+                        <div class="reservation-left">
+                            <div class="reservation-icon ${iconClass}">${icon}</div>
+                            <div>
+                                <div class="reservation-title">${r.laundry}</div>
+                                <div class="reservation-details">
+                                    <div style="margin-bottom: 4px;">📅 ${dateStr}</div>
+                                    <div style="margin-bottom: 4px;">🕐 ${r.time} • ${r.duration} min</div>
+                                    <div style="font-weight: 600; color: #1f2937;">${r.program}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="reservation-right">
+                            <div class="reservation-price">${r.price.toFixed(2)}€</div>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
