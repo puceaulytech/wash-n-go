@@ -768,33 +768,42 @@
             document.getElementById('forgotForm').classList.remove('hidden');
         }
 
-        function handleLogin() {
+        async function handleLogin() {
             const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
-            
+
             if (email && password) {
-                currentUser = {
-                    name: 'Utilisateur',
-                    email: email,
-                    rating: 4.2
-                };
-                showBooking();
+                const users = await fetch("http://localhost:8080/api/users").then(response => response.json());
+                for (const user of users) {
+                    if (user.name === email) {
+                        currentUser = user;
+                        showBooking();
+                        return;
+                    }
+                }
+                alert("Utilisateur non trouvé");
             } else {
                 alert('Veuillez remplir tous les champs');
             }
         }
 
-        function handleRegister() {
+        async function handleRegister() {
             const name = document.getElementById('registerName').value;
             const email = document.getElementById('registerEmail').value;
             const password = document.getElementById('registerPassword').value;
             
             if (name && email && password) {
-                currentUser = {
-                    name: name,
-                    email: email,
-                    rating: 5.0
-                };
+                const user = await fetch("http://localhost:8080/api/users", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        name,
+                        email,
+                    }),
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }).then(response => response.json());
+                currentUser = user;
                 showBooking();
             } else {
                 alert('Veuillez remplir tous les champs');
@@ -825,7 +834,7 @@
             document.getElementById('loginPage').classList.add('hidden');
             document.getElementById('bookingPage').classList.remove('hidden');
             document.getElementById('historyPage').classList.add('hidden');
-            document.getElementById('userRating').textContent = currentUser.rating.toFixed(1);
+            document.getElementById('userRating').textContent = (currentUser.score/10).toFixed(1);
             renderLaundries();
             
             // Set min and max dates
@@ -841,7 +850,7 @@
             document.getElementById('loginPage').classList.add('hidden');
             document.getElementById('bookingPage').classList.add('hidden');
             document.getElementById('historyPage').classList.remove('hidden');
-            document.getElementById('historyRating').textContent = currentUser.rating.toFixed(1) + '/5';
+            document.getElementById('historyRating').textContent = (currentUser.score/10).toFixed(1) + '/5';
             renderHistory();
         }
 
