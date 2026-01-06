@@ -1,0 +1,1 @@
+ALTER TABLE `machines` ADD `fiware_registered` boolean DEFAULT false NOT NULL;

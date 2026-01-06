@@ -1,0 +1,41 @@
+{
+    "version": "7",
+    "dialect": "mysql",
+    "entries": [
+        {
+            "idx": 0,
+            "version": "5",
+            "when": 1765783390919,
+            "tag": "0000_faulty_la_nuit",
+            "breakpoints": true
+        },
+        {
+            "idx": 1,
+            "version": "5",
+            "when": 1765894410325,
+            "tag": "0001_material_inhumans",
+            "breakpoints": true
+        },
+        {
+            "idx": 2,
+            "version": "5",
+            "when": 1766146959389,
+            "tag": "0002_small_payback",
+            "breakpoints": true
+        },
+        {
+            "idx": 3,
+            "version": "5",
+            "when": 1766152970968,
+            "tag": "0003_robust_iron_patriot",
+            "breakpoints": true
+        },
+        {
+            "idx": 4,
+            "version": "5",
+            "when": 1766157723757,
+            "tag": "0004_chilly_bloodstrike",
+            "breakpoints": true
+        }
+    ]
+}

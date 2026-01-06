@@ -1,0 +1,7 @@
+{
+    "imports": {
+        "@types/mysql": "npm:@types/mysql@^2.15.27",
+        "drizzle-orm": "npm:drizzle-orm@^0.45.0",
+        "mysql2": "npm:mysql2@^3.15.3"
+    }
+}
