@@ -689,11 +689,12 @@
 
     <script>
         // Data structures
-        const LAUNDRIES = [
+        /*const LAUNDRIES = [
             { id: 1, name: 'Résidence Crous Centre', address: '12 Rue des Étudiants', washer: 8, dryer: 6 },
             { id: 2, name: 'Résidence Crous Nord', address: '45 Avenue Universitaire', washer: 6, dryer: 4 },
             { id: 3, name: 'Résidence Crous Sud', address: '78 Boulevard des Campus', washer: 10, dryer: 8 }
-        ];
+        ];*/
+        const LAUNDRIES = fetch('http://localhost:8080/laundromats/').then(response => response.json()).then(data => { return data; });
 
         const PROGRAMS = {
             washer: [
@@ -847,14 +848,21 @@
         // Booking functions
         function renderLaundries() {
             const list = document.getElementById('laundryList');
+            // list.innerHTML = LAUNDRIES.map(l => `
+            //     <button class="option-btn ${bookingState.laundry === l.id ? 'selected' : ''}" 
+            //             onclick="selectLaundry(${l.id})">
+            //         <div class="option-title">${l.name}</div>
+            //         <div class="option-subtitle">${l.address}</div>
+            //         <div style="margin-top: 12px; font-size: 12px; color: #6b7280;">
+            //             🌊 ${l.washer} LL • 🔥 ${l.dryer} SL
+            //         </div>
+            //     </button>
+            // `).join('');
             list.innerHTML = LAUNDRIES.map(l => `
                 <button class="option-btn ${bookingState.laundry === l.id ? 'selected' : ''}" 
                         onclick="selectLaundry(${l.id})">
                     <div class="option-title">${l.name}</div>
                     <div class="option-subtitle">${l.address}</div>
-                    <div style="margin-top: 12px; font-size: 12px; color: #6b7280;">
-                        🌊 ${l.washer} LL • 🔥 ${l.dryer} SL
-                    </div>
                 </button>
             `).join('');
         }
@@ -976,7 +984,24 @@
             today.setHours(0, 0, 0, 0);
             const isToday = selectedDate.getTime() === today.getTime();
             const currentHour = new Date().getHours();
+
+            let machinesAvailability = fetch('http://localhost:8080/laundromats/' + bookingState.laundry + '/machines/available/' + bookingState.date).then(response => response.json()).then(data => { return data; });
             
+            for(let i = 0; i < machinesAvailability.switchPoints.length - 1; i++) {
+                if (isToday && machinesAvailability.switchPoints[i] <= currentHour) continue;
+
+                var startDate = new Date(0, 0, 0, machinesAvailability.switchPoints[i].split(':')[0], machinesAvailability.switchPoints[i].split(':')[1], 0);
+                var endDate = new Date(0, 0, 0, machinesAvailability.switchPoints[i+1].split(':')[0], machinesAvailability.switchPoints[i+1].split(':')[1], 0);
+                if (endDate.getTime() - startDate.getTime() < program.duration * 60 * 1000) continue; 
+
+                slots.push({
+                    time: machinesAvailability.switchPoints[i] + " - " + machinesAvailability.switchPoints[i+1],
+                    available: machinesAvailability.availability[i],
+                    price: program.basePrice,
+                    rateType: machinesAvailability.availability[i] > 0 ? "Disponible" : "Indisponible"
+                });
+            }
+/*
             for (let hour = 8; hour < 22; hour++) {
                 if (isToday && hour <= currentHour) continue;
                 
@@ -1006,7 +1031,7 @@
                     }
                 }
             }
-            
+*/            
             list.innerHTML = slots.map(s => `
                 <button class="slot-btn ${bookingState.slot?.time === s.time ? 'selected' : ''}" 
                         onclick='selectSlot(${JSON.stringify(s)})'>
