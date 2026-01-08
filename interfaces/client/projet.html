@@ -233,13 +233,19 @@
         .grid-3 {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
+            gap: 1rem;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
         }
 
         .grid-5 {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 12px;
+            gap: 1rem;
         }
 
         .option-btn {
@@ -285,61 +291,40 @@
         }
 
         .slot-btn {
-            padding: 16px 12px;
-            border: 2px solid #10b981;
-            border-radius: 10px;
-            background: #ecfdf5;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
             cursor: pointer;
             transition: all 0.3s;
-            text-align: center;
         }
-
         .slot-btn:hover {
-            background: #d1fae5;
-            transform: scale(1.05);
+            border-color: #667eea;
+            transform: translateY(-2px);
         }
-
         .slot-btn.selected {
-            background: #10b981;
-            border-color: #059669;
-            color: white;
+            border-color: #667eea;
+            background: #eef2ff;
         }
-
         .slot-time {
-            font-weight: 700;
-            font-size: 16px;
-            margin-bottom: 4px;
-        }
-
-        .slot-price {
-            font-size: 20px;
-            font-weight: 700;
-            color: #10b981;
-            margin: 4px 0;
-        }
-
-        .slot-btn.selected .slot-price {
-            color: white;
-        }
-
-        .slot-info {
-            font-size: 11px;
-            color: #6b7280;
-        }
-
-        .slot-btn.selected .slot-info {
-            color: rgba(255, 255, 255, 0.9);
-        }
-
-        .slot-machines {
-            font-size: 12px;
             font-weight: 600;
-            color: #059669;
-            margin-top: 4px;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
         }
-
-        .slot-btn.selected .slot-machines {
-            color: rgba(255, 255, 255, 0.95);
+        .slot-price {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.25rem;
+        }
+        .slot-info {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+        .slot-machines {
+            font-size: 0.85rem;
+            color: #10b981;
+            margin-top: 0.25rem;
         }
 
         .reservation-summary {
@@ -642,8 +627,14 @@
 
             <!-- Step 5: Time Slot Selection -->
             <div id="slotCard" class="card hidden">
-                <h3 class="card-title">🕐 5. Créneaux disponibles</h3>
+                <h3 class="card-title">🕐 5. Plages de créneaux disponibles</h3>
                 <div class="grid-5" id="slotList"></div>
+            </div>
+
+            <!-- Step 6: Exact Time Selection -->
+            <div id="startTimeCard" class="card hidden">
+                <h3 class="card-title">⏰ 6. Heure de début</h3>
+                <div class="grid-4" id="startTimeList"></div>
             </div>
 
             <!-- Reservation Summary -->
@@ -929,20 +920,15 @@
         function renderPrograms() {
             const list = document.getElementById('programList');
             const programs = PROGRAMS[bookingState.machineType];
-            
-            list.innerHTML = programs.map(p => `
+
+            list.innerHTML = `<div class="grid-3">` + programs.map(p => `
                 <button class="option-btn ${bookingState.program === p.id ? 'selected' : ''}" 
-                        onclick="selectProgram('${p.id}')" 
-                        style="display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <div class="option-title">${p.name}</div>
-                        <div class="option-subtitle">${p.duration} minutes</div>
-                    </div>
-                    <div style="font-size: 24px; font-weight: 700; color: #667eea;">
-                        ${p.basePrice.toFixed(2)}€
-                    </div>
+                        onclick="selectProgram('${p.id}')">
+                    <div style="font-size: 1.5rem; margin-bottom: 0.5rem; text-align: center;">⚙️</div>
+                    <div class="machine-name">${p.name}</div>
+                    <div style="font-size: 0.85rem; color: #64748b; margin-top: 0.5rem; text-align: center;">${p.duration} min - ${p.basePrice}€</div>
                 </button>
-            `).join('');
+            `).join('') + `</div>`;
         }
 
         function selectProgram(id) {
@@ -1059,13 +1045,72 @@
 
         function selectSlot(slot) {
             bookingState.slot = slot;
+            bookingState.startTime = null;
+            bookingState.endTime = null;
             renderSlots();
+            renderStartTimes();
+            document.getElementById('startTimeCard').classList.remove('hidden');
+            document.getElementById('summaryCard').classList.add('hidden');
+            document.getElementById('startTimeCard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderStartTimes() {
+            const list = document.getElementById('startTimeList');
+            const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
+            const [slotStart, slotEnd] = bookingState.slot.time.split(' - ');
+            
+            // Parse slot times
+            const [startHour, startMin] = slotStart.split(':').map(Number);
+            const [endHour, endMin] = slotEnd.split(':').map(Number);
+            
+            const slotStartMinutes = startHour * 60 + startMin;
+            const slotEndMinutes = endHour * 60 + endMin;
+            const programDuration = program.duration;
+            
+            const times = [];
+            
+            // Generate 15-minute intervals within the slot
+            for (let minutes = slotStartMinutes; minutes < slotEndMinutes; minutes += 15) {
+                const endMinutes = minutes + programDuration;
+                
+                // Check if the program fits within the slot
+                if (endMinutes <= slotEndMinutes) {
+                    const hour = Math.floor(minutes / 60);
+                    const min = minutes % 60;
+                    const timeStr = `${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
+                    
+                    const endHour = Math.floor(endMinutes / 60);
+                    const endMin = endMinutes % 60;
+                    const endTimeStr = `${endHour.toString().padStart(2, '0')}:${endMin.toString().padStart(2, '0')}`;
+                    
+                    times.push({
+                        start: timeStr,
+                        end: endTimeStr
+                    });
+                }
+            }
+            
+            list.innerHTML = times.map(t => `
+                <button class="option-btn ${bookingState.startTime === t.start ? 'selected' : ''}" 
+                        onclick="selectStartTime('${t.start}', '${t.end}')">
+                    <div style="font-size: 1.2rem; font-weight: 600;">${t.start}</div>
+                    <div style="font-size: 0.85rem; color: #64748b; margin-top: 0.25rem;">Fin: ${t.end}</div>
+                </button>
+            `).join('');
+        }
+
+        function selectStartTime(start, end) {
+            bookingState.startTime = start;
+            bookingState.endTime = end;
+            renderStartTimes();
             renderSummary();
             document.getElementById('summaryCard').classList.remove('hidden');
             document.getElementById('summaryCard').scrollIntoView({ behavior: 'smooth' });
         }
 
         function renderSummary() {
+            if (!bookingState.startTime) return;
+
             const laundry = LAUNDRIES.find(l => l.id === bookingState.laundry);
             const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
             const machineTypeName = bookingState.machineType === 'washer' ? 'Lave-linge' : 'Sèche-linge';
@@ -1095,7 +1140,7 @@
                 </div>
                 <div class="summary-row">
                     <span class="summary-label">Horaire</span>
-                    <span class="summary-value">${bookingState.slot.time} - ${endTimeStr}</span>
+                    <span class="summary-value">${bookingState.startTime} - ${bookingState.endTime}</span>
                 </div>
                 <div class="summary-row">
                     <span class="summary-label">Type de machine</span>
