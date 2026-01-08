@@ -1,4 +1,4 @@
-import { eq, getTableColumns } from "drizzle-orm";
+import { and, gte, lt, eq, getTableColumns } from "drizzle-orm";
 import { json, Router } from "express";
 
 import { db } from "@db/client.ts";
@@ -164,11 +164,19 @@ laundromatRouter.get("/:id/machines/available/:day", async (req, res) => {
         const laundromatBookingsForDay = await db
             .select()
             .from(bookings)
-            .innerJoin(machines, eq(bookings.machineId, machines.id))
-            .where(eq(machines.laundromatId, id))
-            .where(bookings.start.gte(`${day} 00:00:00`).and(bookings.start.lt(`${day} 23:59:59`)));
+            .innerJoin(
+                machines,
+                eq(bookings.machineId, machines.id)
+            )
+            .where(
+                and(
+                    eq(machines.laundromatId, id),
+                    gte(bookings.start, `${day} 00:00:00`),
+                    lt(bookings.start, `${day} 23:59:59`)
+                )
+            );
 
-        let switchPoints = ["00:00:00"];
+        const switchPoints = ["00:00:00"];
         for (const booking of laundromatBookingsForDay) {
             const startTime = booking.bookings.start.split(" ")[1];
             const endTime = booking.bookings.end.split(" ")[1];
@@ -178,7 +186,7 @@ laundromatRouter.get("/:id/machines/available/:day", async (req, res) => {
         switchPoints.push("23:59:59");
         switchPoints.sort();
 
-        let availability = [];
+        const availability = [];
         for (let i = 0; i < switchPoints.length - 1; i++) {
             const interval_start = `${day} ${switchPoints[i]}`;
             const interval_end = `${day} ${switchPoints[i + 1]}`;
