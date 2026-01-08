@@ -684,14 +684,8 @@
     </div>
 
     <script>
-        // Data structures
-        /*const LAUNDRIES = [
-            { id: 1, name: 'Résidence Crous Centre', address: '12 Rue des Étudiants', washer: 8, dryer: 6 },
-            { id: 2, name: 'Résidence Crous Nord', address: '45 Avenue Universitaire', washer: 6, dryer: 4 },
-            { id: 3, name: 'Résidence Crous Sud', address: '78 Boulevard des Campus', washer: 10, dryer: 8 }
-        ];*/
         let LAUNDRIES;
-        fetch('http://localhost:8080/api/laundromats/').then(
+        const laundromatPromise = fetch('http://localhost:8080/api/laundromats/').then(
             async response => { LAUNDRIES = await response.json(); }
         );
 
@@ -722,6 +716,19 @@
             slot: null
         };
 
+        function saveCurrentUser(user) {
+            localStorage.setItem("currentUser", JSON.stringify(user));
+        }
+
+        function loadCurrentUser() {
+            const raw = localStorage.getItem("currentUser");
+            return raw ? JSON.parse(raw) : null;
+        }
+
+        function clearCurrentUser() {
+            localStorage.removeItem("currentUser");
+        }
+
         // Login functions
         function showLogin() {
             document.getElementById('loginForm').classList.remove('hidden');
@@ -751,6 +758,7 @@
                 for (const user of users) {
                     if (user.email === email) {
                         currentUser = user;
+                        saveCurrentUser(user);
                         showBooking();
                         return;
                     }
@@ -779,6 +787,7 @@
                     },
                 }).then(response => response.json());
                 currentUser = user;
+                saveCurrentUser(user);
                 showBooking();
             } else {
                 alert('Veuillez remplir tous les champs');
@@ -797,10 +806,14 @@
 
         function logout() {
             currentUser = null;
+            clearCurrentUser();
+
             bookingState = { laundry: null, date: null, machineType: null, program: null, slot: null };
+
             document.getElementById('loginPage').classList.remove('hidden');
             document.getElementById('bookingPage').classList.add('hidden');
             document.getElementById('historyPage').classList.add('hidden');
+
             showLogin();
         }
 
@@ -830,7 +843,8 @@
         }
 
         // Booking functions
-        function renderLaundries() {
+        async function renderLaundries() {
+            await laundromatPromise;
             const list = document.getElementById('laundryList');
             // list.innerHTML = LAUNDRIES.map(l => `
             //     <button class="option-btn ${bookingState.laundry === l.id ? 'selected' : ''}" 
@@ -1218,6 +1232,14 @@
                 `;
             }
         }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const savedUser = loadCurrentUser();
+            if (savedUser) {
+                currentUser = savedUser;
+                showBooking();
+            }
+        });
     </script>
 </body>
 </html>
