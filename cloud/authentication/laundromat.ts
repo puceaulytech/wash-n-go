@@ -156,6 +156,18 @@ laundromatRouter.get("/:id/machines/available/:day", async (req, res) => {
         const id = parseInt(req.params.id);
         const day = req.params.day;
 
+        // Get current date and time
+        const now = new Date();
+        const today = now.toISOString().split("T")[0];
+
+        // If the requested date is in the past, return empty availability
+        if (day < today) {
+            return res.json({
+                switchPoints: ["00:00:00", "23:59:59"],
+                availability: [[]],
+            });
+        }
+
         const laundromatCapacity = await db
             .select()
             .from(machines)
@@ -176,12 +188,31 @@ laundromatRouter.get("/:id/machines/available/:day", async (req, res) => {
                 ),
             );
 
-        const switchPoints = ["00:00:00"];
+        // Determine starting time
+        let startTime = "00:00:00";
+        if (day === today) {
+            const currentHour = now.getHours();
+            startTime = `${currentHour.toString().padStart(2, "0")}:00:00`;
+        }
+
+        const switchPoints = [startTime];
         for (const booking of laundromatBookingsForDay) {
-            const startTime = booking.bookings.start.split(" ")[1];
-            const endTime = booking.bookings.end.split(" ")[1];
-            if (!switchPoints.includes(startTime)) switchPoints.push(startTime);
-            if (!switchPoints.includes(endTime)) switchPoints.push(endTime);
+            const bookingStartTime = booking.bookings.start.split(" ")[1];
+            const bookingEndTime = booking.bookings.end.split(" ")[1];
+
+            // Only add switch points that are after the start time
+            if (
+                bookingStartTime >= startTime &&
+                !switchPoints.includes(bookingStartTime)
+            ) {
+                switchPoints.push(bookingStartTime);
+            }
+            if (
+                bookingEndTime >= startTime &&
+                !switchPoints.includes(bookingEndTime)
+            ) {
+                switchPoints.push(bookingEndTime);
+            }
         }
         switchPoints.push("23:59:59");
         switchPoints.sort();
