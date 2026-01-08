@@ -3,6 +3,7 @@ import { json, Router } from "express";
 
 import { db } from "@db/client.ts";
 import { bookings, laundromats, machines } from "@db/schema.ts";
+import { Booking, Machine } from "@db/types.ts";
 import { getAvailablesMachines } from "@booking";
 import { createSubscription, registerServiceGroup } from "@fiware";
 
@@ -163,8 +164,14 @@ laundromatRouter.get("/:id/machines/available/:day", async (req, res) => {
         // If the requested date is in the past, return empty availability
         if (day < today) {
             return res.json({
-                switchPoints: ["00:00:00", "23:59:59"],
-                availability: [[]],
+                washing: {
+                    switchPoints: ["00:00:00", "23:59:59"],
+                    availability: [[]],
+                },
+                drying: {
+                    switchPoints: ["00:00:00", "23:59:59"],
+                    availability: [[]],
+                },
             });
         }
 
@@ -195,50 +202,85 @@ laundromatRouter.get("/:id/machines/available/:day", async (req, res) => {
             startTime = `${currentHour.toString().padStart(2, "0")}:00:00`;
         }
 
-        const switchPoints = [startTime];
-        for (const booking of laundromatBookingsForDay) {
-            const bookingStartTime = booking.bookings.start.split(" ")[1];
-            const bookingEndTime = booking.bookings.end.split(" ")[1];
+        // Separate machines by type
+        const washingMachines = laundromatCapacity.filter((m) =>
+            m.type === "washing"
+        );
+        const dryingMachines = laundromatCapacity.filter((m) =>
+            m.type === "drying"
+        );
 
-            // Only add switch points that are after the start time
-            if (
-                bookingStartTime >= startTime &&
-                !switchPoints.includes(bookingStartTime)
-            ) {
-                switchPoints.push(bookingStartTime);
+        // Separate bookings by machine type
+        const washingBookings = laundromatBookingsForDay.filter(
+            (b) => b.machines.type === "washing",
+        );
+        const dryingBookings = laundromatBookingsForDay.filter(
+            (b) => b.machines.type === "drying",
+        );
+
+        // Function to calculate switch points and availability for a machine type
+        const calculateAvailability = (
+            machineList: Machine[],
+            bookingList: { bookings: Booking; machines: Machine }[],
+        ) => {
+            const switchPoints = [startTime];
+
+            for (const booking of bookingList) {
+                const bookingStartTime = booking.bookings.start.split(" ")[1];
+                const bookingEndTime = booking.bookings.end.split(" ")[1];
+
+                // Only add switch points that are after the start time
+                if (
+                    bookingStartTime >= startTime &&
+                    !switchPoints.includes(bookingStartTime)
+                ) {
+                    switchPoints.push(bookingStartTime);
+                }
+                if (
+                    bookingEndTime >= startTime &&
+                    !switchPoints.includes(bookingEndTime)
+                ) {
+                    switchPoints.push(bookingEndTime);
+                }
             }
-            if (
-                bookingEndTime >= startTime &&
-                !switchPoints.includes(bookingEndTime)
-            ) {
-                switchPoints.push(bookingEndTime);
+
+            switchPoints.push("23:59:59");
+            switchPoints.sort();
+
+            const availability = [];
+            for (let i = 0; i < switchPoints.length - 1; i++) {
+                const interval_start = `${day} ${switchPoints[i]}`;
+                const interval_end = `${day} ${switchPoints[i + 1]}`;
+
+                const bookedMachineIds = bookingList
+                    .filter((b) =>
+                        !(b.bookings.end <= interval_start ||
+                            b.bookings.start >= interval_end)
+                    )
+                    .map((b) => b.machines.id);
+
+                const availableMachineIds = machineList
+                    .filter((m) => !bookedMachineIds.includes(m.id))
+                    .map((m) => m.id);
+
+                availability.push(availableMachineIds);
             }
-        }
-        switchPoints.push("23:59:59");
-        switchPoints.sort();
 
-        const availability = [];
-        for (let i = 0; i < switchPoints.length - 1; i++) {
-            const interval_start = `${day} ${switchPoints[i]}`;
-            const interval_end = `${day} ${switchPoints[i + 1]}`;
+            return { switchPoints, availability };
+        };
 
-            const bookedMachineIds = laundromatBookingsForDay
-                .filter((b) =>
-                    !(b.bookings.end <= interval_start ||
-                        b.bookings.start >= interval_end)
-                )
-                .map((b) => b.machines.id);
-
-            const availableMachineIds = laundromatCapacity
-                .filter((m) => !bookedMachineIds.includes(m.id))
-                .map((m) => m.id);
-
-            availability.push(availableMachineIds);
-        }
+        const washingData = calculateAvailability(
+            washingMachines,
+            washingBookings,
+        );
+        const dryingData = calculateAvailability(
+            dryingMachines,
+            dryingBookings,
+        );
 
         res.json({
-            switchPoints: switchPoints,
-            availability: availability,
+            washing: washingData,
+            drying: dryingData,
         });
     } catch (_error) {
         res.status(500).json({

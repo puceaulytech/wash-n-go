@@ -713,32 +713,6 @@
 
         // State
         let currentUser = null;
-        let reservations = [
-            {
-                id: 1,
-                laundryId: 1,
-                laundry: 'Résidence Crous Centre',
-                date: '2026-01-08',
-                time: '14:00',
-                machineType: 'washer',
-                program: 'Coton 40°C',
-                duration: 75,
-                price: 3.00,
-                status: 'confirmed'
-            },
-            {
-                id: 2,
-                laundryId: 2,
-                laundry: 'Résidence Crous Nord',
-                date: '2026-01-02',
-                time: '18:30',
-                machineType: 'dryer',
-                program: 'Coton sec',
-                duration: 60,
-                price: 3.00,
-                status: 'completed'
-            }
-        ];
 
         let bookingState = {
             laundry: null,
@@ -945,40 +919,6 @@
             document.getElementById('summaryCard').classList.add('hidden');
         }
 
-        function calculateAvailability(hour, minute, duration) {
-            const laundry = LAUNDRIES.find(l => l.id === bookingState.laundry);
-            const totalMachines = bookingState.machineType === 'washer' ? laundry.washer : laundry.dryer;
-            
-            const startTime = hour * 60 + minute;
-            const endTime = startTime + duration;
-            
-            // Count overlapping reservations
-            let maxOccupied = 0;
-            
-            for (let t = startTime; t < endTime; t++) {
-                let occupied = 0;
-                
-                reservations.forEach(res => {
-                    if (res.laundryId === bookingState.laundry && 
-                        res.date === bookingState.date && 
-                        res.machineType === bookingState.machineType) {
-                        
-                        const [resHour, resMin] = res.time.split(':').map(Number);
-                        const resStart = resHour * 60 + resMin;
-                        const resEnd = resStart + res.duration;
-                        
-                        if (t >= resStart && t < resEnd) {
-                            occupied++;
-                        }
-                    }
-                });
-                
-                maxOccupied = Math.max(maxOccupied, occupied);
-            }
-            
-            return totalMachines - maxOccupied;
-        }
-
         async function renderSlots() {
             const list = document.getElementById('slotList');
             const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
@@ -991,8 +931,11 @@
             const currentHour = new Date().getHours();
 
             let machinesAvailability = await fetch('http://localhost:8080/api/laundromats/' + bookingState.laundry + '/machines/available/' + bookingState.date).then(response => response.json());
+            machinesAvailability = bookingState.machineType === "washer"
+                ? machinesAvailability.washing
+                : machinesAvailability.drying;
             
-            for(let i = 0; i < machinesAvailability.switchPoints.length - 1; i++) {
+            for (let i = 0; i < machinesAvailability.switchPoints.length - 1; i++) {
                 if (isToday && machinesAvailability.switchPoints[i] <= currentHour) continue;
 
                 var startDate = new Date(0, 0, 0, machinesAvailability.switchPoints[i].split(':')[0], machinesAvailability.switchPoints[i].split(':')[1], 0);
@@ -1006,37 +949,7 @@
                     rateType: machinesAvailability.availability[i].length > 0 ? "Disponible" : "Indisponible"
                 });
             }
-/*
-            for (let hour = 8; hour < 22; hour++) {
-                if (isToday && hour <= currentHour) continue;
-                
-                for (let min of [0, 30]) {
-                    const available = calculateAvailability(hour, min, program.duration);
-                    
-                    if (available > 0) {
-                        const time = `${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
-                        
-                        let multiplier = 1.0;
-                        let rateType = 'Normal';
-                        
-                        if (hour >= 22 || hour <= 6) {
-                            multiplier = 0.8;
-                            rateType = 'Heures creuses (-20%)';
-                        } else if (hour >= 18 && hour < 22) {
-                            multiplier = 1.2;
-                            rateType = 'Heures pleines (+20%)';
-                        }
-                        
-                        slots.push({
-                            time,
-                            available,
-                            price: (program.basePrice * multiplier).toFixed(2),
-                            rateType
-                        });
-                    }
-                }
-            }
-*/            
+
             list.innerHTML = slots.filter(s => s.available.length > 0).map(s => `
                 <button class="slot-btn ${bookingState.slot?.time === s.time ? 'selected' : ''}" 
                         onclick='selectSlot(${JSON.stringify(s)})'>
@@ -1192,21 +1105,6 @@
                     }),
                 }).then(response => {
                     if (!response.ok) throw new Error("HTTP status error");
-
-                    const newReservation = {
-                        id: Date.now(),
-                        laundryId: bookingState.laundry,
-                        laundry: laundry.name,
-                        date: bookingState.date,
-                        time: bookingState.startTime,
-                        machineType: bookingState.machineType,
-                        program: program.name,
-                        duration: program.duration,
-                        price: parseFloat(bookingState.slot.price),
-                        status: 'confirmed'
-                    };
-                    
-                    reservations.unshift(newReservation);
 
                     alert('✓ Réservation confirmée !\n\nRendez-vous le ' + bookingState.date + ' à ' + bookingState.startTime + '\n\nPrix : ' + bookingState.slot.price + '€');
                     
