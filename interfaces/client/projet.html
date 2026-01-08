@@ -988,7 +988,7 @@
             return totalMachines - maxOccupied;
         }
 
-        function renderSlots() {
+        async function renderSlots() {
             const list = document.getElementById('slotList');
             const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
             const slots = [];
@@ -999,7 +999,7 @@
             const isToday = selectedDate.getTime() === today.getTime();
             const currentHour = new Date().getHours();
 
-            let machinesAvailability = fetch('http://localhost:8080/laundromats/' + bookingState.laundry + '/machines/available/' + bookingState.date).then(response => response.json()).then(data => { return data; });
+            let machinesAvailability = await fetch('http://localhost:8080/api/laundromats/' + bookingState.laundry + '/machines/available/' + bookingState.date).then(response => response.json());
             
             for(let i = 0; i < machinesAvailability.switchPoints.length - 1; i++) {
                 if (isToday && machinesAvailability.switchPoints[i] <= currentHour) continue;
