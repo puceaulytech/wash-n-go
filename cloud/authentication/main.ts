@@ -5,7 +5,7 @@ import { db } from "@db/client.ts";
 import { users } from "@db/schema.ts";
 import { laundromatRouter } from "./laundromat.ts";
 import { machinesRouter } from "./machines.ts";
-import { getUserActiveBookings } from "@booking";
+import { getUserActiveBookings, getUserBookings } from "@booking";
 
 const PORT = 8000;
 
@@ -110,6 +110,24 @@ authRouter.delete("/:id", async (req, res) => {
         res.json(userToDelete[0]);
     } catch (_error) {
         res.status(500).json({ error: "Failed to delete user" });
+    }
+});
+
+// GET user's bookings
+authRouter.get("/:id/bookings", async (req, res) => {
+    try {
+        const id = parseInt(req.params.id);
+        const user = await db.select().from(users).where(eq(users.id, id));
+
+        if (user.length === 0) {
+            return res.status(404).json({ error: "User not found" });
+        }
+
+        res.json(await getUserBookings(user[0]));
+    } catch (_error) {
+        res.status(500).json({
+            error: "Failed to fetch user's bookings",
+        });
     }
 });
 

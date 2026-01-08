@@ -494,6 +494,11 @@
             color: #6b7280;
         }
 
+        .status-missed {
+            background-color: #fef2f2;
+            color: #991b1b;
+        }
+
         @media (max-width: 768px) {
             .grid-3 {
                 grid-template-columns: 1fr;
@@ -1213,58 +1218,107 @@
             }
         }
 
-        // History functions
-        function renderHistory() {
+        async function renderHistory() {
             const list = document.getElementById('reservationList');
             
-            if (reservations.length === 0) {
+            try {
+                const response = await fetch(`http://localhost:8080/api/users/${currentUser.id}/bookings`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch bookings');
+                }
+                
+                const data = await response.json();
+                const bookings = data.bookings;
+                
+                if (bookings.length === 0) {
+                    list.innerHTML = `
+                        <div class="card" style="text-align: center; padding: 60px 20px;">
+                            <div style="font-size: 64px; margin-bottom: 20px;">📜</div>
+                            <h3 style="font-size: 20px; margin-bottom: 12px;">Aucune réservation</h3>
+                            <p style="color: #6b7280; margin-bottom: 24px;">Vous n'avez pas encore effectué de réservation</p>
+                            <button class="btn-primary" onclick="showBooking()" style="max-width: 300px; margin: 0 auto;">
+                                Faire une réservation
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                list.innerHTML = bookings.map(booking => {
+                    // Parse start datetime
+                    const startDate = new Date(booking.start);
+                    const dateStr = startDate.toLocaleDateString('fr-FR', { 
+                        weekday: 'long', 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    });
+                    const timeStr = startDate.toLocaleTimeString('fr-FR', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    });
+                    
+                    // Calculate duration in minutes
+                    const endDate = new Date(booking.end);
+                    const duration = Math.round((endDate - startDate) / (1000 * 60));
+                    
+                    const icon = booking.machine.type === 'washing' ? '🌊' : '🔥';
+                    const iconClass = 'icon-washer';
+                    
+                    let statusClass, statusText;
+                    switch (booking.state) {
+                        case 'created':
+                            statusClass = 'status-confirmed';
+                            statusText = 'À venir';
+                            break;
+                        case 'completed':
+                            statusClass = 'status-completed';
+                            statusText = 'Terminée';
+                            break;
+                        case 'missed':
+                            statusClass = 'status-missed';
+                            statusText = 'Manquée';
+                            break;
+                        default:
+                            statusClass = 'status-confirmed';
+                            statusText = 'À venir';
+                    }
+                    
+                    return `
+                        <div class="reservation-card">
+                            <div class="reservation-left">
+                                <div class="reservation-icon ${iconClass}">${icon}</div>
+                                <div>
+                                    <div class="reservation-title">Machine #${booking.machineId}</div>
+                                    <div class="reservation-details">
+                                        <div style="margin-bottom: 4px;">📅 ${dateStr}</div>
+                                        <div style="margin-bottom: 4px;">🕐 ${timeStr} • ${duration} min</div>
+                                        <div style="font-weight: 600; color: #1f2937;">Réservation #${booking.id}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="reservation-right">
+                                <div class="reservation-price">${booking.machine.cyclePrice.toFixed(2)}€</div>
+                                <span class="status-badge ${statusClass}">${statusText}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Error fetching bookings:', error);
                 list.innerHTML = `
                     <div class="card" style="text-align: center; padding: 60px 20px;">
-                        <div style="font-size: 64px; margin-bottom: 20px;">📜</div>
-                        <h3 style="font-size: 20px; margin-bottom: 12px;">Aucune réservation</h3>
-                        <p style="color: #6b7280; margin-bottom: 24px;">Vous n'avez pas encore effectué de réservation</p>
-                        <button class="btn-primary" onclick="showBooking()" style="max-width: 300px; margin: 0 auto;">
-                            Faire une réservation
+                        <div style="font-size: 64px; margin-bottom: 20px;">⚠️</div>
+                        <h3 style="font-size: 20px; margin-bottom: 12px;">Erreur de chargement</h3>
+                        <p style="color: #6b7280; margin-bottom: 24px;">Impossible de charger vos réservations</p>
+                        <button class="btn-primary" onclick="renderHistory()" style="max-width: 300px; margin: 0 auto;">
+                            Réessayer
                         </button>
                     </div>
                 `;
-                return;
             }
-            
-            list.innerHTML = reservations.map(r => {
-                const dateObj = new Date(r.date + 'T00:00:00');
-                const dateStr = dateObj.toLocaleDateString('fr-FR', { 
-                    weekday: 'long', 
-                    year: 'numeric', 
-                    month: 'long', 
-                    day: 'numeric' 
-                });
-                
-                const icon = r.machineType === 'washer' ? '🌊' : '🔥';
-                const iconClass = r.machineType === 'washer' ? 'icon-washer' : 'icon-dryer';
-                const statusClass = r.status === 'confirmed' ? 'status-confirmed' : 'status-completed';
-                const statusText = r.status === 'confirmed' ? 'À venir' : 'Terminée';
-                
-                return `
-                    <div class="reservation-card">
-                        <div class="reservation-left">
-                            <div class="reservation-icon ${iconClass}">${icon}</div>
-                            <div>
-                                <div class="reservation-title">${r.laundry}</div>
-                                <div class="reservation-details">
-                                    <div style="margin-bottom: 4px;">📅 ${dateStr}</div>
-                                    <div style="margin-bottom: 4px;">🕐 ${r.time} • ${r.duration} min</div>
-                                    <div style="font-weight: 600; color: #1f2937;">${r.program}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="reservation-right">
-                            <div class="reservation-price">${r.price.toFixed(2)}€</div>
-                            <span class="status-badge ${statusClass}">${statusText}</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
         }
     </script>
 </body>
