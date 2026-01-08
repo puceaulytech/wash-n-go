@@ -694,7 +694,10 @@
             { id: 2, name: 'Résidence Crous Nord', address: '45 Avenue Universitaire', washer: 6, dryer: 4 },
             { id: 3, name: 'Résidence Crous Sud', address: '78 Boulevard des Campus', washer: 10, dryer: 8 }
         ];*/
-        const LAUNDRIES = fetch('http://localhost:8080/laundromats/').then(response => response.json()).then(data => { return data; });
+        let LAUNDRIES;
+        fetch('http://localhost:8080/api/laundromats/').then(
+            async response => { LAUNDRIES = await response.json(); }
+        );
 
         const PROGRAMS = {
             washer: [
