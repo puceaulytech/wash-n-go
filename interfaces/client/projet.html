@@ -952,8 +952,8 @@
             for (let i = 0; i < machinesAvailability.switchPoints.length - 1; i++) {
                 if (isToday && machinesAvailability.switchPoints[i] <= currentHour) continue;
 
-                var startDate = new Date(0, 0, 0, machinesAvailability.switchPoints[i].split(':')[0], machinesAvailability.switchPoints[i].split(':')[1], 0);
-                var endDate = new Date(0, 0, 0, machinesAvailability.switchPoints[i+1].split(':')[0], machinesAvailability.switchPoints[i+1].split(':')[1], 0);
+                const startDate = new Date(0, 0, 0, machinesAvailability.switchPoints[i].split(':')[0], machinesAvailability.switchPoints[i].split(':')[1], 0);
+                const endDate = new Date(0, 0, 0, machinesAvailability.switchPoints[i+1].split(':')[0], machinesAvailability.switchPoints[i+1].split(':')[1], 0);
                 if (endDate.getTime() - startDate.getTime() < program.duration * 60 * 1000) continue; 
 
                 slots.push({
