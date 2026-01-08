@@ -191,14 +191,18 @@ laundromatRouter.get("/:id/machines/available/:day", async (req, res) => {
             const interval_start = `${day} ${switchPoints[i]}`;
             const interval_end = `${day} ${switchPoints[i + 1]}`;
 
-            const bookingsInInterval = laundromatBookingsForDay.filter((b) =>
-                !(b.bookings.end <= interval_start ||
-                    b.bookings.start >= interval_end)
-            );
+            const bookedMachineIds = laundromatBookingsForDay
+                .filter((b) =>
+                    !(b.bookings.end <= interval_start ||
+                        b.bookings.start >= interval_end)
+                )
+                .map((b) => b.machines.id);
 
-            availability.push(
-                laundromatCapacity.length - bookingsInInterval.length,
-            );
+            const availableMachineIds = laundromatCapacity
+                .filter((m) => !bookedMachineIds.includes(m.id))
+                .map((m) => m.id);
+
+            availability.push(availableMachineIds);
         }
 
         res.json({
