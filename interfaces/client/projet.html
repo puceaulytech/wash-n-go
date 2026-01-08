@@ -998,7 +998,7 @@
                     time: machinesAvailability.switchPoints[i] + " - " + machinesAvailability.switchPoints[i+1],
                     available: machinesAvailability.availability[i],
                     price: program.basePrice,
-                    rateType: machinesAvailability.availability[i] > 0 ? "Disponible" : "Indisponible"
+                    rateType: machinesAvailability.availability[i].length > 0 ? "Disponible" : "Indisponible"
                 });
             }
 /*
@@ -1032,13 +1032,13 @@
                 }
             }
 */            
-            list.innerHTML = slots.map(s => `
+            list.innerHTML = slots.filter(s => s.available.length > 0).map(s => `
                 <button class="slot-btn ${bookingState.slot?.time === s.time ? 'selected' : ''}" 
                         onclick='selectSlot(${JSON.stringify(s)})'>
                     <div class="slot-time">${s.time}</div>
                     <div class="slot-price">${s.price}€</div>
                     <div class="slot-info">${s.rateType}</div>
-                    <div class="slot-machines">${s.available} machine${s.available > 1 ? 's' : ''}</div>
+                    <div class="slot-machines">${s.available.length} machine${s.available.length > 1 ? 's' : ''}</div>
                 </button>
             `).join('');
         }
@@ -1123,12 +1123,6 @@
                 day: 'numeric' 
             });
             
-            const [hours, minutes] = bookingState.slot.time.split(':').map(Number);
-            const endTime = new Date();
-            endTime.setHours(hours);
-            endTime.setMinutes(minutes + program.duration);
-            const endTimeStr = endTime.toTimeString().slice(0, 5);
-            
             document.getElementById('summaryDetails').innerHTML = `
                 <div class="summary-row">
                     <span class="summary-label">Laverie</span>
@@ -1165,25 +1159,58 @@
             const laundry = LAUNDRIES.find(l => l.id === bookingState.laundry);
             const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
             
-            const newReservation = {
-                id: Date.now(),
-                laundryId: bookingState.laundry,
-                laundry: laundry.name,
-                date: bookingState.date,
-                time: bookingState.slot.time,
-                machineType: bookingState.machineType,
-                program: program.name,
-                duration: program.duration,
-                price: parseFloat(bookingState.slot.price),
-                status: 'confirmed'
-            };
-            
-            reservations.unshift(newReservation);
-            
-            alert('✓ Réservation confirmée !\n\nRendez-vous le ' + bookingState.date + ' à ' + bookingState.slot.time + '\n\nPrix : ' + bookingState.slot.price + '€');
-            
-            bookingState = { laundry: null, date: null, machineType: null, program: null, slot: null };
-            showBooking();
+            try {
+                const machineId = bookingState.slot.available[0];
+                if (!machineId) throw new Error("No machine ID");
+
+                const bookingStartDate = new Date(bookingState.date + 'T00:00:00');
+                const bookingEndDate = new Date(bookingStartDate);
+
+                let [hours, minutes] = bookingState.startTime.split(':').map(Number);
+                bookingStartDate.setHours(hours);
+                bookingStartDate.setMinutes(minutes);
+
+                [hours, minutes] = bookingState.endTime.split(':').map(Number);
+                bookingEndDate.setHours(hours);
+                bookingEndDate.setMinutes(minutes);
+
+                fetch("http://localhost:8080/api/bookings", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        userId: currentUser.id,
+                        machineId,
+                        startDate: bookingStartDate.toLocaleString("sv-SE"),
+                        endDate: bookingEndDate.toLocaleString("sv-SE"),
+                    }),
+                }).then(response => {
+                    if (!response.ok) throw new Error("HTTP status error");
+
+                    const newReservation = {
+                        id: Date.now(),
+                        laundryId: bookingState.laundry,
+                        laundry: laundry.name,
+                        date: bookingState.date,
+                        time: bookingState.startTime,
+                        machineType: bookingState.machineType,
+                        program: program.name,
+                        duration: program.duration,
+                        price: parseFloat(bookingState.slot.price),
+                        status: 'confirmed'
+                    };
+                    
+                    reservations.unshift(newReservation);
+
+                    alert('✓ Réservation confirmée !\n\nRendez-vous le ' + bookingState.date + ' à ' + bookingState.startTime + '\n\nPrix : ' + bookingState.slot.price + '€');
+                    
+                    bookingState = { laundry: null, date: null, machineType: null, program: null, slot: null };
+                    showBooking();
+                });
+            } catch (error) {
+                alert("Erreur lors de la confirmation de la réservation");
+            }
         }
 
         // History functions
