@@ -4,11 +4,13 @@ LCM2060 imu;
 
 void setup() {
   Serial.begin(115200);
-  while (!Serial);
+  while (!Serial)
+    ;
 
   if (!imu.begin()) {
     Serial.println("Failed to initialize LCM2060 IMU!");
-    while (1);
+    while (1)
+      ;
   }
 
   Serial.println("LCM2060 IMU initialized successfully.");
