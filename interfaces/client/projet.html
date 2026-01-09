@@ -20,6 +20,12 @@
             display: none !important;
         }
 
+        .notlink {
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
         /* Login Page Styles */
         .login-container {
             min-height: 100vh;
@@ -581,7 +587,7 @@
             <div class="navbar-content">
                 <div class="navbar-brand">
                     <span>💧</span>
-                    <span>Wash'n'Go</span>
+                    <a href="/" class="notlink">Wash'n'Go</a>
                 </div>
                 <div class="navbar-actions">
                     <div class="user-rating">
@@ -659,7 +665,7 @@
             <div class="navbar-content">
                 <div class="navbar-brand">
                     <span>💧</span>
-                    <span>Wash'n'Go</span>
+                    <a href="/" class="notlink">Wash'n'Go</span>
                 </div>
                 <div class="navbar-actions">
                     <button class="nav-btn nav-btn-secondary" onclick="showBooking()">+ Nouvelle réservation</button>
@@ -685,7 +691,7 @@
 
     <script>
         let LAUNDRIES;
-        const laundromatPromise = fetch('http://localhost:8080/api/laundromats/').then(
+        const laundromatPromise = fetch('/api/laundromats/').then(
             async response => { LAUNDRIES = await response.json(); }
         );
 
@@ -754,7 +760,7 @@
             const password = document.getElementById('loginPassword').value;
 
             if (email && password) {
-                const users = await fetch("http://localhost:8080/api/users").then(response => response.json());
+                const users = await fetch("/api/users").then(response => response.json());
                 for (const user of users) {
                     if (user.email === email) {
                         currentUser = user;
@@ -776,7 +782,7 @@
             const password = document.getElementById('registerPassword').value;
             
             if (name && email && password) {
-                const user = await fetch("http://localhost:8080/api/users", {
+                const user = await fetch("/api/users", {
                     method: "POST",
                     body: JSON.stringify({
                         name,
@@ -944,7 +950,7 @@
             const isToday = selectedDate.getTime() === today.getTime();
             const currentHour = new Date().getHours();
 
-            let machinesAvailability = await fetch('http://localhost:8080/api/laundromats/' + bookingState.laundry + '/machines/available/' + bookingState.date).then(response => response.json());
+            let machinesAvailability = await fetch('/api/laundromats/' + bookingState.laundry + '/machines/available/' + bookingState.date).then(response => response.json());
             machinesAvailability = bookingState.machineType === "washer"
                 ? machinesAvailability.washing
                 : machinesAvailability.drying;
@@ -1106,7 +1112,7 @@
                 bookingEndDate.setHours(hours);
                 bookingEndDate.setMinutes(minutes);
 
-                fetch("http://localhost:8080/api/bookings", {
+                fetch("/api/bookings", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
@@ -1134,7 +1140,7 @@
             const list = document.getElementById('reservationList');
             
             try {
-                const response = await fetch(`http://localhost:8080/api/users/${currentUser.id}/bookings`);
+                const response = await fetch(`/api/users/${currentUser.id}/bookings`);
                 
                 if (!response.ok) {
                     throw new Error('Failed to fetch bookings');
