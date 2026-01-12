@@ -1,14 +1,20 @@
 import asyncio
 import struct
 from bleak import BleakScanner, BleakClient
-from typing import Dict, List, Callable
+from typing import Dict, List, Callable, Optional
 import paho.mqtt.client as mqtt
 import re
+import aiohttp
+from datetime import datetime
 
 MQTT_BROKER = "localhost"
 MQTT_PORT = 1884
 LAUNDRY_API_KEY = "secure_key"
 LAUNDRY_ID = 1
+API_BASE_URL = "http://localhost:8080/api"
+
+# Global logging flag
+LOGGING_ENABLED = False
 
 SERVICE_UUID = "4fafc201-1fb5-459e-8fcc-c5c9c331914b"
 TEMP_CHAR_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26a8"
@@ -16,7 +22,7 @@ SPEED_CHAR_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26a9"
 DOOR_CHAR_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26aa"
 CYCLE_CHAR_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26ab"
 LOCK_CMD_CHAR_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26ac"
-
+START_CMD_CHAR_UUID = "beb5483e-36e1-4688-b7f5-ea07361b26ad"
 
 class WashingMachine:
     """Represents a single washing machine BLE connection"""
@@ -61,7 +67,8 @@ class WashingMachine:
         
         try:
             self.mqtt_client.publish(topic, message)
-            print(f"📤 [{self.name}] Published to MQTT: {message}")
+            if LOGGING_ENABLED:
+                print(f"📤 [{self.name}] Published to MQTT: {message}")
         except Exception as e:
             print(f"✗ [{self.name}] MQTT publish failed: {e}")
     
@@ -96,25 +103,29 @@ class WashingMachine:
         """Handle temperature notifications"""
         temp_raw = struct.unpack('<H', data)[0]  # Little-endian uint16
         self.water_temp = temp_raw / 10.0
-        print(f"[{self.name}] Temperature: {self.water_temp}°C")
+        if LOGGING_ENABLED:
+            print(f"[{self.name}] Temperature: {self.water_temp}°C")
         self._publish_mqtt()
     
     def _speed_callback(self, sender, data: bytearray):
         """Handle rotation speed notifications"""
         self.rotation_speed = struct.unpack('<H', data)[0]
-        print(f"[{self.name}] Speed: {self.rotation_speed} RPM")
+        if LOGGING_ENABLED:
+            print(f"[{self.name}] Speed: {self.rotation_speed} RPM")
         self._publish_mqtt()
     
     def _door_callback(self, sender, data: bytearray):
         """Handle door status notifications"""
         self.door_open = bool(data[0])
-        print(f"[{self.name}] Door: {'OPEN' if self.door_open else 'CLOSED'}")
+        if LOGGING_ENABLED:
+            print(f"[{self.name}] Door: {'OPEN' if self.door_open else 'CLOSED'}")
         self._publish_mqtt()
     
     def _cycle_callback(self, sender, data: bytearray):
         """Handle cycle status notifications"""
         self.cycle_active = bool(data[0])
-        print(f"[{self.name}] Cycle: {'ACTIVE' if self.cycle_active else 'INACTIVE'}")
+        if LOGGING_ENABLED:
+            print(f"[{self.name}] Cycle: {'ACTIVE' if self.cycle_active else 'INACTIVE'}")
         self._publish_mqtt()
     
     async def lock_door(self):
@@ -145,6 +156,20 @@ class WashingMachine:
             return True
         except Exception as e:
             print(f"✗ [{self.name}] Failed to unlock door: {e}")
+            return False
+
+    async def start_cycle(self):
+        """Send command to start washing cycle"""
+        if not self.connected:
+            print(f"✗ Not connected to {self.name}")
+            return False
+        
+        try:
+            await self.client.write_gatt_char(START_CMD_CHAR_UUID, bytearray([0]))
+            print(f"✓ [{self.name}] Cycle started")
+            return True
+        except Exception as e:
+            print(f"✗ [{self.name}] Failed to start cycle: {e}")
             return False
     
     async def read_all_sensors(self):
@@ -276,8 +301,158 @@ class WashingMachineManager:
     def get_machine(self, address: str) -> WashingMachine:
         return self.machines.get(address)
     
+    def get_machine_by_id(self, machine_id: int) -> Optional[WashingMachine]:
+        """Find a machine by its ID extracted from the name"""
+        for machine in self.machines.values():
+            if machine.machine_id == machine_id:
+                return machine
+        return None
+    
     def get_all_status(self) -> List[Dict]:
         return [machine.get_status() for machine in self.machines.values()]
+
+
+async def get_users() -> List[Dict]:
+    """Fetch all users from the API"""
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(f"{API_BASE_URL}/users") as response:
+                if response.status == 200:
+                    return await response.json()
+                else:
+                    print(f"✗ Failed to fetch users: HTTP {response.status}")
+                    return []
+    except Exception as e:
+        print(f"✗ Error fetching users: {e}")
+        return []
+
+
+async def get_active_bookings(user_id: int) -> Optional[Dict]:
+    """Fetch active bookings for a user"""
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(f"{API_BASE_URL}/users/{user_id}/bookings/active") as response:
+                if response.status == 200:
+                    return await response.json()
+                else:
+                    print(f"✗ Failed to fetch bookings: HTTP {response.status}")
+                    return None
+    except Exception as e:
+        print(f"✗ Error fetching bookings: {e}")
+        return None
+
+
+async def authenticate_user() -> Optional[Dict]:
+    """Authenticate user by email"""
+    email = await asyncio.to_thread(input, "Enter your email: ")
+    
+    print("Fetching users...")
+    users = await get_users()
+    
+    # Find user by email
+    user = next((u for u in users if u.get('email') == email), None)
+    
+    if user:
+        print(f"\n✓ Authentication successful!")
+        print(f"Welcome, {user['name']}!")
+        return user
+    else:
+        print(f"✗ User with email '{email}' not found.")
+        return None
+
+
+async def handle_booking_flow(user: Dict, manager: WashingMachineManager):
+    """Handle the complete booking flow: check bookings, payment, start cycle"""
+    print(f"\nChecking active bookings for {user['name']}...")
+    
+    booking_data = await get_active_bookings(user['id'])
+    
+    if not booking_data or not booking_data.get('activeBookings'):
+        print("✗ No active bookings found.")
+        return
+    
+    # Get the first booking
+    booking = booking_data['activeBookings'][0]
+    machine_id = booking['machineId']
+    
+    print(f"\n✓ Active booking found!")
+    print(f"  Booking ID: {booking['id']}")
+    print(f"  Machine ID: {machine_id}")
+    print(f"  Machine Type: {booking['machine']['type']}")
+    print(f"  Start: {booking['start']}")
+    print(f"  End: {booking['end']}")
+    print(f"  Price: €{booking['machine']['cyclePrice']}")
+    print(f"  State: {booking['state']}")
+    
+    # Ask for payment
+    payment = await asyncio.to_thread(input, "\nProceed with payment? (y/n): ")
+    
+    if payment.lower() != 'y':
+        print("Payment cancelled.")
+        return
+    
+    print("✓ Payment successful!")
+    
+    # Find the machine and start cycle
+    machine = manager.get_machine_by_id(machine_id)
+    
+    if not machine:
+        print(f"✗ Machine with ID {machine_id} not found in connected machines.")
+        return
+    
+    if not machine.connected:
+        print(f"✗ Machine {machine.name} is not connected.")
+        return
+    
+    print(f"\nStarting cycle on {machine.name}...")
+    success = await machine.start_cycle()
+    
+    if success:
+        print(f"✓ Washing cycle started successfully on Machine {machine_id}!")
+    else:
+        print(f"✗ Failed to start washing cycle.")
+
+
+async def enable_logging_temporarily():
+    """Enable logging for 10 seconds"""
+    global LOGGING_ENABLED
+    print("\n📊 Enabling logs for 10 seconds...\n")
+    LOGGING_ENABLED = True
+    await asyncio.sleep(10)
+    LOGGING_ENABLED = False
+    print("\n📊 Logging disabled.\n")
+
+
+async def user_menu(manager: WashingMachineManager):
+    """Interactive user menu"""
+    authenticated_user = None
+    
+    while True:
+        print("\n" + "="*50)
+        print("Washing Machine Control System")
+        print("="*50)
+        print("1. View logs (10 seconds)")
+        print("2. Authenticate")
+        print("3. Exit")
+        print("="*50)
+        
+        choice = await asyncio.to_thread(input, "Select an option: ")
+        
+        if choice == '1':
+            await enable_logging_temporarily()
+        
+        elif choice == '2':
+            authenticated_user = await authenticate_user()
+            
+            if authenticated_user:
+                await handle_booking_flow(authenticated_user, manager)
+        
+        elif choice == '3':
+            print("\nExiting...")
+            break
+        
+        else:
+            print("Invalid option. Please try again.")
 
 
 async def main():
@@ -290,21 +465,10 @@ async def main():
     await manager.connect_all()
     
     try:
-        print("\nReceiving sensor data and publishing to MQTT... (Press Ctrl+C to stop)\n")
+        print("\nSystem ready. Sensors running in background...\n")
         
-        while True:
-            await asyncio.sleep(30)
-            
-            print("\n" + "="*50)
-            print("Current Status of All Machines:")
-            print("="*50)
-            for status in manager.get_all_status():
-                print(f"\n{status['name']} (ID: {status['machine_id']}):")
-                print(f"  Temperature: {status['temperature']:.1f}°C")
-                print(f"  Speed: {status['speed']} RPM")
-                print(f"  Door: {'OPEN' if status['door_open'] else 'CLOSED'}")
-                print(f"  Cycle: {'ACTIVE' if status['cycle_active'] else 'INACTIVE'}")
-                print(f"  Locked: {'YES' if status['door_locked'] else 'NO'}")
+        # Run user menu
+        await user_menu(manager)
         
     except KeyboardInterrupt:
         print("\n\nShutting down...")

@@ -9,8 +9,7 @@
 #define DOOR_CHAR_UUID "beb5483e-36e1-4688-b7f5-ea07361b26aa"
 #define CYCLE_CHAR_UUID "beb5483e-36e1-4688-b7f5-ea07361b26ab"
 #define LOCK_CMD_CHAR_UUID "beb5483e-36e1-4688-b7f5-ea07361b26ac"
-
-#define BUTTON_PIN 25
+#define START_CMD_CHAR_UUID "beb5483e-36e1-4688-b7f5-ea07361b26ad"
 
 BLEServer* pServer = NULL;
 BLECharacteristic* pTempChar = NULL;
@@ -18,6 +17,7 @@ BLECharacteristic* pSpeedChar = NULL;
 BLECharacteristic* pDoorChar = NULL;
 BLECharacteristic* pCycleChar = NULL;
 BLECharacteristic* pLockCmdChar = NULL;
+BLECharacteristic* pStartCmdChar = NULL;
 
 bool deviceConnected = false;
 bool oldDeviceConnected = false;
@@ -28,6 +28,7 @@ uint16_t rotationSpeed = 0; // RPM
 uint8_t doorOpen = 1;       // 0 = closed, 1 = open
 uint8_t cycleActive = 0;    // 0 = inactive, 1 = active
 uint8_t doorLocked = 0;     // 0 = unlocked, 1 = locked
+uint8_t requestedStart = 0;
 
 // Simulation state
 bool cycleRunning = false;
@@ -61,6 +62,21 @@ class LockCommandCallbacks : public BLECharacteristicCallbacks {
       } else if (command == 0) {
         doorLocked = 0;
         Serial.println("Door UNLOCKED");
+      }
+    }
+  }
+};
+
+class StartCommandCallbacks : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic* pCharacteristic) {
+    String value = pCharacteristic->getValue();
+
+    if (value.length() > 0) {
+      uint8_t command = value[0];
+
+      if (!cycleRunning) {
+        requestedStart = 1;
+        Serial.println("Queued cycle start");
       }
     }
   }
@@ -132,8 +148,6 @@ void setup() {
   Serial.begin(115200);
   Serial.println("Starting BLE Washing Machine Server...");
 
-  pinMode(BUTTON_PIN, INPUT_PULLUP);
-
   // Create BLE Device
   BLEDevice::init("WashingMachine_1");
 
@@ -142,7 +156,7 @@ void setup() {
   pServer->setCallbacks(new MyServerCallbacks());
 
   // Create BLE Service
-  BLEService* pService = pServer->createService(SERVICE_UUID);
+  BLEService* pService = pServer->createService(BLEUUID(SERVICE_UUID), 25);
 
   // Temperature Characteristic (READ + NOTIFY)
   pTempChar = pService->createCharacteristic(
@@ -173,6 +187,11 @@ void setup() {
       LOCK_CMD_CHAR_UUID, BLECharacteristic::PROPERTY_WRITE);
   pLockCmdChar->setCallbacks(new LockCommandCallbacks());
 
+  // Start Command Characteristic (WRITE)
+  pStartCmdChar = pService->createCharacteristic(
+      START_CMD_CHAR_UUID, BLECharacteristic::PROPERTY_WRITE);
+  pStartCmdChar->setCallbacks(new StartCommandCallbacks());
+
   pService->start();
 
   // Start advertising
@@ -187,7 +206,8 @@ void setup() {
 }
 
 void loop() {
-  if (digitalRead(BUTTON_PIN) == LOW) {
+  if (requestedStart) {
+    requestedStart = 0;
     startCycle();
   }
 
