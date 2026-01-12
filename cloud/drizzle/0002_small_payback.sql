@@ -1,1 +1,0 @@
-ALTER TABLE `laundromats` ADD `api_key` varchar(255) NOT NULL;

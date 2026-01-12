@@ -1,1 +1,0 @@
-ALTER TABLE `bookings` ADD `booking_state` enum('created','completed','missed') DEFAULT 'created' NOT NULL;

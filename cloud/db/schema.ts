@@ -44,6 +44,7 @@ export const machines = mysqlTable("machines", {
 
 export const bookingState = mysqlEnum("booking_state", [
     "created",
+    "ongoing",
     "completed",
     "missed",
 ]);

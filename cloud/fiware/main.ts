@@ -3,7 +3,7 @@ import express from "express";
 
 import { db } from "@db/client.ts";
 import { bookings, users } from "@db/schema.ts";
-import { getMachineActiveBooking } from "@booking";
+import { getMachineActiveBooking, getMachineOngoingBooking } from "@booking";
 
 const PORT = 8100;
 
@@ -26,10 +26,6 @@ app.post("/events/cycle", async (req, res) => {
             return res.status(400).json({ error: "Empty data" });
         }
 
-        if (!data[0].working) {
-            return res.status(200).json({ ok: "Cycle stopped" });
-        }
-
         const splitId = data[0].id.split("_");
         const machineId = parseInt(splitId.at(splitId.length - 1) ?? "NaN");
 
@@ -40,8 +36,12 @@ app.post("/events/cycle", async (req, res) => {
             });
         }
 
+        const working = data[0].working;
+
         // Maybe this should be in the transaction?
-        const booking = await getMachineActiveBooking(machineId);
+        const booking = working
+            ? await getMachineActiveBooking(machineId)
+            : await getMachineOngoingBooking(machineId);
         if (booking === undefined) {
             console.error("Cycle started with no active booking");
             return res.status(404).json({ error: "No active booking" });
@@ -50,10 +50,10 @@ app.post("/events/cycle", async (req, res) => {
         await db.transaction(async (tx) => {
             await tx
                 .update(bookings)
-                .set({ state: "completed" })
+                .set({ state: working ? "ongoing" : "completed" })
                 .where(eq(bookings.id, booking.id));
 
-            if (booking.userId) {
+            if (booking.userId && !working) {
                 await tx
                     .update(users)
                     .set({

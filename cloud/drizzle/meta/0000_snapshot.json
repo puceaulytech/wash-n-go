@@ -1,7 +1,7 @@
 {
     "version": "5",
     "dialect": "mysql",
-    "id": "84116d6a-7d04-4d8f-b048-2391528099a7",
+    "id": "d633b246-4ce5-4bcd-8501-1b932c0bebe3",
     "prevId": "00000000-0000-0000-0000-000000000000",
     "tables": {
         "bookings": {
@@ -41,6 +41,14 @@
                     "primaryKey": false,
                     "notNull": true,
                     "autoincrement": false
+                },
+                "booking_state": {
+                    "name": "booking_state",
+                    "type": "enum('created','ongoing','completed','missed')",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": "'created'"
                 }
             },
             "indexes": {},
@@ -106,6 +114,21 @@
                     "primaryKey": false,
                     "notNull": true,
                     "autoincrement": false
+                },
+                "api_key": {
+                    "name": "api_key",
+                    "type": "varchar(255)",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false
+                },
+                "fiware_registered": {
+                    "name": "fiware_registered",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": false
                 }
             },
             "indexes": {},
@@ -151,6 +174,14 @@
                     "primaryKey": false,
                     "notNull": true,
                     "autoincrement": false
+                },
+                "fiware_registered": {
+                    "name": "fiware_registered",
+                    "type": "boolean",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "autoincrement": false,
+                    "default": false
                 }
             },
             "indexes": {},

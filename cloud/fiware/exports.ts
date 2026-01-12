@@ -134,9 +134,6 @@ export async function createSubscription(laundromat: Laundromat) {
                         ],
                         condition: {
                             attrs: ["working"],
-                            expression: {
-                                q: "working==true",
-                            },
                         },
                     },
                     notification: {

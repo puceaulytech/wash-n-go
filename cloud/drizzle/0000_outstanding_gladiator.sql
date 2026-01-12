@@ -4,6 +4,7 @@ CREATE TABLE `bookings` (
 	`user_id` bigint unsigned,
 	`start` datetime NOT NULL,
 	`end` datetime NOT NULL,
+	`booking_state` enum('created','ongoing','completed','missed') NOT NULL DEFAULT 'created',
 	CONSTRAINT `bookings_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
@@ -11,6 +12,8 @@ CREATE TABLE `laundromats` (
 	`id` serial AUTO_INCREMENT NOT NULL,
 	`name` varchar(255) NOT NULL,
 	`address` varchar(255) NOT NULL,
+	`api_key` varchar(255) NOT NULL,
+	`fiware_registered` boolean NOT NULL DEFAULT false,
 	CONSTRAINT `laundromats_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
@@ -19,6 +22,7 @@ CREATE TABLE `machines` (
 	`machine_type` enum('washing','drying') NOT NULL,
 	`laundromat_id` bigint unsigned NOT NULL,
 	`cycle_price` decimal(5,2) NOT NULL,
+	`fiware_registered` boolean NOT NULL DEFAULT false,
 	CONSTRAINT `machines_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint

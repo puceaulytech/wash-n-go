@@ -128,3 +128,18 @@ export async function getMachineActiveBooking(
 
     return bookingList[0];
 }
+
+export async function getMachineOngoingBooking(
+    machineId: number,
+): Promise<Booking | undefined> {
+    const bookingList = await db
+        .select()
+        .from(bookings)
+        .where(and(
+            eq(bookings.machineId, machineId),
+            eq(bookings.state, "ongoing"),
+        ))
+        .limit(1);
+
+    return bookingList[0];
+}
