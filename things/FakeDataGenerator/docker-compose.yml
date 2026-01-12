@@ -1,0 +1,32 @@
+services:
+  sensor-machine-a:
+    build: .
+    container_name: wash-n-go-machine-a
+    volumes:
+      - ./configs/machine-a:/app/config:ro
+    networks:
+      - default
+    restart: unless-stopped
+
+  sensor-machine-b:
+    build: .
+    container_name: wash-n-go-machine-b
+    volumes:
+      - ./configs/machine-b:/app/config:ro
+    networks:
+      - default
+    restart: unless-stopped
+
+  sensor-dryer-a:
+    build: .
+    container_name: wash-n-go-dryer-a
+    volumes:
+      - ./configs/dryer-a:/app/config:ro
+    networks:
+      - default
+    restart: unless-stopped
+
+networks:
+  default:
+    external: true
+    name: edge_default # Network where Mosquitto broker is running

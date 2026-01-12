@@ -1,0 +1,5 @@
+{
+    "broker_host": "mosquitto",
+    "broker_port": 1883,
+    "topic_prefix": "washngo/laundry-a/machine-a"
+}

@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  # MQTT Broker
+  mosquitto:
+    image: eclipse-mosquitto
+    hostname: mosquitto
+    container_name: mosquitto
+    networks:
+      - default
+    expose:
+      - "1883"
+      - "9001"
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  # Booking Subscriber Service
+  booking-subscriber-laundry-a:
+    build:
+      context: ./booking
+      dockerfile: Dockerfile
+    container_name: wash-n-go-booking-subscriber-laundry-a
+    volumes:
+      - ./booking/configs/laundry-a:/app/config:ro
+      - ./booking/data/laundry-a:/app/data
+    networks:
+      - default
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+
+  # Aggregation Service
+  aggregator-laundry-a:
+    build:
+      context: ./aggregation
+      dockerfile: Dockerfile
+    container_name: wash-n-go-aggregator-laundry-a
+    volumes:
+      - ./aggregation/configs/laundry-a:/app/config:ro
+    networks:
+      - default
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+
+  # FIWARE Bridge Service
+  fiware-bridge-laundry-a:
+    build:
+      context: ./fiware_bridge
+      dockerfile: Dockerfile
+    container_name: wash-n-go-fiware-bridge-laundry-a
+    volumes:
+      - ./fiware_bridge/configs/laundry-a:/app/config:ro
+    networks:
+      - default
+    depends_on:
+      - mosquitto
+    restart: unless-stopped
+
+  # NFC Service
+  nfc-service:
+    build:
+      context: ./NFC
+      dockerfile: Dockerfile
+    container_name: nfc-service
+    volumes:
+      - ./booking/data:/app/data:ro # Read-only access to bookings data
+      - ./NFC/config.json:/app/config.json
+    environment:
+      - CONFIG_PATH=/app/config.json
+    network_mode: host # Use host network to access localhost MQTT broker
+    stdin_open: true
+    tty: true
+    depends_on:
+      - mosquitto
+      - booking-subscriber-laundry-a
+    restart: unless-stopped
+
+networks:
+  default:
+    driver: bridge

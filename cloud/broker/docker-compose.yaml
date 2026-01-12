@@ -1,0 +1,50 @@
+services:
+  cloud-mosquitto:
+    image: eclipse-mosquitto
+    container_name: cloud-mosquitto
+    ports:
+      - "1884:1883"   # 1884 on host, 1883 in container
+    volumes:
+      - ./cloud-mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  mongo-db:
+    image: mongo
+    container_name: mongo-db
+    ports:
+      - "27017:27017"
+
+  orion:
+    image: fiware/orion
+    container_name: orion
+    depends_on:
+      - mongo-db
+    ports:
+      - "1026:1026"
+
+  iot-agent:
+    image: fiware/iotagent-ul:latest
+    container_name: iot-agent
+    depends_on:
+      - orion
+      - cloud-mosquitto
+      - mongo-db
+    environment:
+      - IOTA_CB_HOST=orion
+      - IOTA_CB_PORT=1026
+      - IOTA_NORTH_PORT=4041
+      - IOTA_REGISTRY_TYPE=mongodb
+      - IOTA_LOG_LEVEL=DEBUG
+      - IOTA_TIMESTAMP=true
+      - IOTA_CB_NGSI_VERSION=v2
+      - IOTA_AUTOCAST=true
+      - IOTA_MONGO_HOST=mongo-db
+      - IOTA_MONGO_PORT=27017
+      - IOTA_MONGO_DB=iotagentul
+      - IOTA_PROVIDER_URL=http://iot-agent:4041
+      - IOTA_MQTT_HOST=cloud-mosquitto
+      - IOTA_MQTT_PORT=1883
+    ports:
+      - "4041:4041"
+
+networks:
+  default:

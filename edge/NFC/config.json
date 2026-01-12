@@ -1,0 +1,7 @@
+{
+    "broker_host": "localhost",
+    "broker_port": 1883,
+    "topic_prefix": "washngo/laundry-a/bookings",
+    "bookings_file": "../booking/data/laundry-a/bookings.json",
+    "laundry_id": "laundry-a"
+}

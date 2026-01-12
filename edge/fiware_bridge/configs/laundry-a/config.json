@@ -1,0 +1,43 @@
+{
+    "mqtt_source": {
+        "host": "mosquitto",
+        "port": 1883
+    },
+    "mqtt_destination": {
+        "host": "mosquitto",
+        "port": 1883,
+        "api_key": "YOUR_API_KEY",
+        "site_id": "laundro_1"
+    },
+    "devices": [
+        {
+            "device_id": "washing_1",
+            "topics": {
+                "temp": "washngo/laundry-a/machine-a/sensors/temperature",
+                "lock": "washngo/laundry-a/machine-a/sensors/lock",
+                "imu": "washngo/laundry-a/machine-a/sensors/imu"
+            }
+        },
+        {
+            "device_id": "washing_2",
+            "topics": {
+                "temp": "washngo/laundry-a/machine-b/sensors/temperature",
+                "lock": "washngo/laundry-a/machine-b/sensors/lock",
+                "imu": "washngo/laundry-a/machine-b/sensors/imu"
+            }
+        },
+        {
+            "device_id": "dryer_1",
+            "topics": {
+                "temp": "washngo/laundry-a/dryer-a/sensors/temperature",
+                "lock": "washngo/laundry-a/dryer-a/sensors/lock",
+                "imu": "washngo/laundry-a/dryer-a/sensors/imu"
+            }
+        }
+    ],
+    "mappings": {
+        "temp": "t",
+        "lock": "door",
+        "imu_z": "rpm"
+    }
+}
