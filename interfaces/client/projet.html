@@ -20,6 +20,12 @@
             display: none !important;
         }
 
+        .notlink {
+            color: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
         /* Login Page Styles */
         .login-container {
             min-height: 100vh;
@@ -233,13 +239,19 @@
         .grid-3 {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
+            gap: 1rem;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
         }
 
         .grid-5 {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
-            gap: 12px;
+            gap: 1rem;
         }
 
         .option-btn {
@@ -285,61 +297,40 @@
         }
 
         .slot-btn {
-            padding: 16px 12px;
-            border: 2px solid #10b981;
-            border-radius: 10px;
-            background: #ecfdf5;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
             cursor: pointer;
             transition: all 0.3s;
-            text-align: center;
         }
-
         .slot-btn:hover {
-            background: #d1fae5;
-            transform: scale(1.05);
+            border-color: #667eea;
+            transform: translateY(-2px);
         }
-
         .slot-btn.selected {
-            background: #10b981;
-            border-color: #059669;
-            color: white;
+            border-color: #667eea;
+            background: #eef2ff;
         }
-
         .slot-time {
-            font-weight: 700;
-            font-size: 16px;
-            margin-bottom: 4px;
-        }
-
-        .slot-price {
-            font-size: 20px;
-            font-weight: 700;
-            color: #10b981;
-            margin: 4px 0;
-        }
-
-        .slot-btn.selected .slot-price {
-            color: white;
-        }
-
-        .slot-info {
-            font-size: 11px;
-            color: #6b7280;
-        }
-
-        .slot-btn.selected .slot-info {
-            color: rgba(255, 255, 255, 0.9);
-        }
-
-        .slot-machines {
-            font-size: 12px;
             font-weight: 600;
-            color: #059669;
-            margin-top: 4px;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
         }
-
-        .slot-btn.selected .slot-machines {
-            color: rgba(255, 255, 255, 0.95);
+        .slot-price {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.25rem;
+        }
+        .slot-info {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+        .slot-machines {
+            font-size: 0.85rem;
+            color: #10b981;
+            margin-top: 0.25rem;
         }
 
         .reservation-summary {
@@ -509,6 +500,11 @@
             color: #6b7280;
         }
 
+        .status-missed {
+            background-color: #fef2f2;
+            color: #991b1b;
+        }
+
         @media (max-width: 768px) {
             .grid-3 {
                 grid-template-columns: 1fr;
@@ -534,40 +530,40 @@
                 <p class="login-subtitle">Votre laverie connectée</p>
             </div>
 
-            <div id="loginForm">
+            <form id="loginForm" onsubmit="handleLogin(event)">
                 <div class="form-group">
                     <label class="form-label">Email</label>
-                    <input type="email" id="loginEmail" class="form-input" placeholder="votre.email@etudiant.fr">
+                    <input type="email" id="loginEmail" class="form-input" placeholder="votre.email@etudiant.fr" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Mot de passe</label>
-                    <input type="password" id="loginPassword" class="form-input" placeholder="••••••••">
+                    <input type="password" id="loginPassword" class="form-input" placeholder="••••••••" required>
                 </div>
-                <button class="btn-primary" onclick="handleLogin()">Se connecter</button>
+                <input type="submit" class="btn-primary" value="Se connecter">
                 <div class="text-center">
-                    <button class="link-button" onclick="showForgotPassword()">Mot de passe oublié ?</button><br>
-                    <button class="link-button" onclick="showRegister()">Créer un compte</button>
+                    <button type="button" class="link-button" onclick="showForgotPassword()">Mot de passe oublié ?</button><br>
+                    <button type="button" class="link-button" onclick="showRegister()">Créer un compte</button>
                 </div>
-            </div>
+            </form>
 
-            <div id="registerForm" class="hidden">
+            <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
                 <div class="form-group">
                     <label class="form-label">Nom complet</label>
-                    <input type="text" id="registerName" class="form-input" placeholder="Jean Dupont">
+                    <input type="text" id="registerName" class="form-input" placeholder="Jean Dupont" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Email</label>
-                    <input type="email" id="registerEmail" class="form-input" placeholder="votre.email@etudiant.fr">
+                    <input type="email" id="registerEmail" class="form-input" placeholder="votre.email@etudiant.fr" required>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Mot de passe</label>
-                    <input type="password" id="registerPassword" class="form-input" placeholder="••••••••">
+                    <input type="password" id="registerPassword" class="form-input" placeholder="••••••••" required>
                 </div>
-                <button class="btn-primary" onclick="handleRegister()">Créer mon compte</button>
+                <input type="submit" class="btn-primary" value="Créer mon compte">
                 <div class="text-center">
-                    <button class="link-button" onclick="showLogin()">Retour à la connexion</button>
+                    <button type="button" class="link-button" onclick="showLogin()">Retour à la connexion</button>
                 </div>
-            </div>
+            </form>
 
             <div id="forgotForm" class="hidden">
                 <p style="color: #6b7280; margin-bottom: 20px; font-size: 14px;">
@@ -591,7 +587,7 @@
             <div class="navbar-content">
                 <div class="navbar-brand">
                     <span>💧</span>
-                    <span>Wash'n'Go</span>
+                    <a href="/" class="notlink">Wash'n'Go</a>
                 </div>
                 <div class="navbar-actions">
                     <div class="user-rating">
@@ -642,8 +638,14 @@
 
             <!-- Step 5: Time Slot Selection -->
             <div id="slotCard" class="card hidden">
-                <h3 class="card-title">🕐 5. Créneaux disponibles</h3>
+                <h3 class="card-title">🕐 5. Plages de créneaux disponibles</h3>
                 <div class="grid-5" id="slotList"></div>
+            </div>
+
+            <!-- Step 6: Exact Time Selection -->
+            <div id="startTimeCard" class="card hidden">
+                <h3 class="card-title">⏰ 6. Heure de début</h3>
+                <div class="grid-4" id="startTimeList"></div>
             </div>
 
             <!-- Reservation Summary -->
@@ -663,7 +665,7 @@
             <div class="navbar-content">
                 <div class="navbar-brand">
                     <span>💧</span>
-                    <span>Wash'n'Go</span>
+                    <a href="/" class="notlink">Wash'n'Go</span>
                 </div>
                 <div class="navbar-actions">
                     <button class="nav-btn nav-btn-secondary" onclick="showBooking()">+ Nouvelle réservation</button>
@@ -688,13 +690,10 @@
     </div>
 
     <script>
-        // Data structures
-        /*const LAUNDRIES = [
-            { id: 1, name: 'Résidence Crous Centre', address: '12 Rue des Étudiants', washer: 8, dryer: 6 },
-            { id: 2, name: 'Résidence Crous Nord', address: '45 Avenue Universitaire', washer: 6, dryer: 4 },
-            { id: 3, name: 'Résidence Crous Sud', address: '78 Boulevard des Campus', washer: 10, dryer: 8 }
-        ];*/
-        const LAUNDRIES = fetch('http://localhost:8080/laundromats/').then(response => response.json()).then(data => { return data; });
+        let LAUNDRIES;
+        const laundromatPromise = fetch('/api/laundromats/').then(
+            async response => { LAUNDRIES = await response.json(); }
+        );
 
         const PROGRAMS = {
             washer: [
@@ -714,32 +713,6 @@
 
         // State
         let currentUser = null;
-        let reservations = [
-            {
-                id: 1,
-                laundryId: 1,
-                laundry: 'Résidence Crous Centre',
-                date: '2026-01-08',
-                time: '14:00',
-                machineType: 'washer',
-                program: 'Coton 40°C',
-                duration: 75,
-                price: 3.00,
-                status: 'confirmed'
-            },
-            {
-                id: 2,
-                laundryId: 2,
-                laundry: 'Résidence Crous Nord',
-                date: '2026-01-02',
-                time: '18:30',
-                machineType: 'dryer',
-                program: 'Coton sec',
-                duration: 60,
-                price: 3.00,
-                status: 'completed'
-            }
-        ];
 
         let bookingState = {
             laundry: null,
@@ -748,6 +721,19 @@
             program: null,
             slot: null
         };
+
+        function saveCurrentUser(user) {
+            localStorage.setItem("currentUser", JSON.stringify(user));
+        }
+
+        function loadCurrentUser() {
+            const raw = localStorage.getItem("currentUser");
+            return raw ? JSON.parse(raw) : null;
+        }
+
+        function clearCurrentUser() {
+            localStorage.removeItem("currentUser");
+        }
 
         // Login functions
         function showLogin() {
@@ -768,33 +754,46 @@
             document.getElementById('forgotForm').classList.remove('hidden');
         }
 
-        function handleLogin() {
+        async function handleLogin(event) {
+            event.preventDefault();
             const email = document.getElementById('loginEmail').value;
             const password = document.getElementById('loginPassword').value;
-            
+
             if (email && password) {
-                currentUser = {
-                    name: 'Utilisateur',
-                    email: email,
-                    rating: 4.2
-                };
-                showBooking();
+                const users = await fetch("/api/users").then(response => response.json());
+                for (const user of users) {
+                    if (user.email === email) {
+                        currentUser = user;
+                        saveCurrentUser(user);
+                        showBooking();
+                        return;
+                    }
+                }
+                alert("Utilisateur non trouvé");
             } else {
                 alert('Veuillez remplir tous les champs');
             }
         }
 
-        function handleRegister() {
+        async function handleRegister(event) {
+            event.preventDefault();
             const name = document.getElementById('registerName').value;
             const email = document.getElementById('registerEmail').value;
             const password = document.getElementById('registerPassword').value;
             
             if (name && email && password) {
-                currentUser = {
-                    name: name,
-                    email: email,
-                    rating: 5.0
-                };
+                const user = await fetch("/api/users", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        name,
+                        email,
+                    }),
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }).then(response => response.json());
+                currentUser = user;
+                saveCurrentUser(user);
                 showBooking();
             } else {
                 alert('Veuillez remplir tous les champs');
@@ -813,10 +812,14 @@
 
         function logout() {
             currentUser = null;
+            clearCurrentUser();
+
             bookingState = { laundry: null, date: null, machineType: null, program: null, slot: null };
+
             document.getElementById('loginPage').classList.remove('hidden');
             document.getElementById('bookingPage').classList.add('hidden');
             document.getElementById('historyPage').classList.add('hidden');
+
             showLogin();
         }
 
@@ -825,7 +828,7 @@
             document.getElementById('loginPage').classList.add('hidden');
             document.getElementById('bookingPage').classList.remove('hidden');
             document.getElementById('historyPage').classList.add('hidden');
-            document.getElementById('userRating').textContent = currentUser.rating.toFixed(1);
+            document.getElementById('userRating').textContent = (currentUser.score/10).toFixed(1);
             renderLaundries();
             
             // Set min and max dates
@@ -841,12 +844,13 @@
             document.getElementById('loginPage').classList.add('hidden');
             document.getElementById('bookingPage').classList.add('hidden');
             document.getElementById('historyPage').classList.remove('hidden');
-            document.getElementById('historyRating').textContent = currentUser.rating.toFixed(1) + '/5';
+            document.getElementById('historyRating').textContent = (currentUser.score/10).toFixed(1) + '/5';
             renderHistory();
         }
 
         // Booking functions
-        function renderLaundries() {
+        async function renderLaundries() {
+            await laundromatPromise;
             const list = document.getElementById('laundryList');
             // list.innerHTML = LAUNDRIES.map(l => `
             //     <button class="option-btn ${bookingState.laundry === l.id ? 'selected' : ''}" 
@@ -915,20 +919,15 @@
         function renderPrograms() {
             const list = document.getElementById('programList');
             const programs = PROGRAMS[bookingState.machineType];
-            
-            list.innerHTML = programs.map(p => `
+
+            list.innerHTML = `<div class="grid-3">` + programs.map(p => `
                 <button class="option-btn ${bookingState.program === p.id ? 'selected' : ''}" 
-                        onclick="selectProgram('${p.id}')" 
-                        style="display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <div class="option-title">${p.name}</div>
-                        <div class="option-subtitle">${p.duration} minutes</div>
-                    </div>
-                    <div style="font-size: 24px; font-weight: 700; color: #667eea;">
-                        ${p.basePrice.toFixed(2)}€
-                    </div>
+                        onclick="selectProgram('${p.id}')">
+                    <div style="font-size: 1.5rem; margin-bottom: 0.5rem; text-align: center;">⚙️</div>
+                    <div class="machine-name">${p.name}</div>
+                    <div style="font-size: 0.85rem; color: #64748b; margin-top: 0.5rem; text-align: center;">${p.duration} min - ${p.basePrice}€</div>
                 </button>
-            `).join('');
+            `).join('') + `</div>`;
         }
 
         function selectProgram(id) {
@@ -940,41 +939,7 @@
             document.getElementById('summaryCard').classList.add('hidden');
         }
 
-        function calculateAvailability(hour, minute, duration) {
-            const laundry = LAUNDRIES.find(l => l.id === bookingState.laundry);
-            const totalMachines = bookingState.machineType === 'washer' ? laundry.washer : laundry.dryer;
-            
-            const startTime = hour * 60 + minute;
-            const endTime = startTime + duration;
-            
-            // Count overlapping reservations
-            let maxOccupied = 0;
-            
-            for (let t = startTime; t < endTime; t++) {
-                let occupied = 0;
-                
-                reservations.forEach(res => {
-                    if (res.laundryId === bookingState.laundry && 
-                        res.date === bookingState.date && 
-                        res.machineType === bookingState.machineType) {
-                        
-                        const [resHour, resMin] = res.time.split(':').map(Number);
-                        const resStart = resHour * 60 + resMin;
-                        const resEnd = resStart + res.duration;
-                        
-                        if (t >= resStart && t < resEnd) {
-                            occupied++;
-                        }
-                    }
-                });
-                
-                maxOccupied = Math.max(maxOccupied, occupied);
-            }
-            
-            return totalMachines - maxOccupied;
-        }
-
-        function renderSlots() {
+        async function renderSlots() {
             const list = document.getElementById('slotList');
             const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
             const slots = [];
@@ -985,73 +950,105 @@
             const isToday = selectedDate.getTime() === today.getTime();
             const currentHour = new Date().getHours();
 
-            let machinesAvailability = fetch('http://localhost:8080/laundromats/' + bookingState.laundry + '/machines/available/' + bookingState.date).then(response => response.json()).then(data => { return data; });
+            let machinesAvailability = await fetch('/api/laundromats/' + bookingState.laundry + '/machines/available/' + bookingState.date).then(response => response.json());
+            machinesAvailability = bookingState.machineType === "washer"
+                ? machinesAvailability.washing
+                : machinesAvailability.drying;
             
-            for(let i = 0; i < machinesAvailability.switchPoints.length - 1; i++) {
+            for (let i = 0; i < machinesAvailability.switchPoints.length - 1; i++) {
                 if (isToday && machinesAvailability.switchPoints[i] <= currentHour) continue;
 
-                var startDate = new Date(0, 0, 0, machinesAvailability.switchPoints[i].split(':')[0], machinesAvailability.switchPoints[i].split(':')[1], 0);
-                var endDate = new Date(0, 0, 0, machinesAvailability.switchPoints[i+1].split(':')[0], machinesAvailability.switchPoints[i+1].split(':')[1], 0);
+                const startDate = new Date(0, 0, 0, machinesAvailability.switchPoints[i].split(':')[0], machinesAvailability.switchPoints[i].split(':')[1], 0);
+                const endDate = new Date(0, 0, 0, machinesAvailability.switchPoints[i+1].split(':')[0], machinesAvailability.switchPoints[i+1].split(':')[1], 0);
                 if (endDate.getTime() - startDate.getTime() < program.duration * 60 * 1000) continue; 
 
                 slots.push({
                     time: machinesAvailability.switchPoints[i] + " - " + machinesAvailability.switchPoints[i+1],
                     available: machinesAvailability.availability[i],
                     price: program.basePrice,
-                    rateType: machinesAvailability.availability[i] > 0 ? "Disponible" : "Indisponible"
+                    rateType: machinesAvailability.availability[i].length > 0 ? "Disponible" : "Indisponible"
                 });
             }
-/*
-            for (let hour = 8; hour < 22; hour++) {
-                if (isToday && hour <= currentHour) continue;
-                
-                for (let min of [0, 30]) {
-                    const available = calculateAvailability(hour, min, program.duration);
-                    
-                    if (available > 0) {
-                        const time = `${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
-                        
-                        let multiplier = 1.0;
-                        let rateType = 'Normal';
-                        
-                        if (hour >= 22 || hour <= 6) {
-                            multiplier = 0.8;
-                            rateType = 'Heures creuses (-20%)';
-                        } else if (hour >= 18 && hour < 22) {
-                            multiplier = 1.2;
-                            rateType = 'Heures pleines (+20%)';
-                        }
-                        
-                        slots.push({
-                            time,
-                            available,
-                            price: (program.basePrice * multiplier).toFixed(2),
-                            rateType
-                        });
-                    }
-                }
-            }
-*/            
-            list.innerHTML = slots.map(s => `
+
+            list.innerHTML = slots.filter(s => s.available.length > 0).map(s => `
                 <button class="slot-btn ${bookingState.slot?.time === s.time ? 'selected' : ''}" 
                         onclick='selectSlot(${JSON.stringify(s)})'>
                     <div class="slot-time">${s.time}</div>
                     <div class="slot-price">${s.price}€</div>
                     <div class="slot-info">${s.rateType}</div>
-                    <div class="slot-machines">${s.available} machine${s.available > 1 ? 's' : ''}</div>
+                    <div class="slot-machines">${s.available.length} machine${s.available.length > 1 ? 's' : ''}</div>
                 </button>
             `).join('');
         }
 
         function selectSlot(slot) {
             bookingState.slot = slot;
+            bookingState.startTime = null;
+            bookingState.endTime = null;
             renderSlots();
+            renderStartTimes();
+            document.getElementById('startTimeCard').classList.remove('hidden');
+            document.getElementById('summaryCard').classList.add('hidden');
+            document.getElementById('startTimeCard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function renderStartTimes() {
+            const list = document.getElementById('startTimeList');
+            const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
+            const [slotStart, slotEnd] = bookingState.slot.time.split(' - ');
+            
+            // Parse slot times
+            const [startHour, startMin] = slotStart.split(':').map(Number);
+            const [endHour, endMin] = slotEnd.split(':').map(Number);
+            
+            const slotStartMinutes = startHour * 60 + startMin;
+            const slotEndMinutes = endHour * 60 + endMin;
+            const programDuration = program.duration;
+            
+            const times = [];
+            
+            // Generate 15-minute intervals within the slot
+            for (let minutes = slotStartMinutes; minutes < slotEndMinutes; minutes += 15) {
+                const endMinutes = minutes + programDuration;
+                
+                // Check if the program fits within the slot
+                if (endMinutes <= slotEndMinutes) {
+                    const hour = Math.floor(minutes / 60);
+                    const min = minutes % 60;
+                    const timeStr = `${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
+                    
+                    const endHour = Math.floor(endMinutes / 60);
+                    const endMin = endMinutes % 60;
+                    const endTimeStr = `${endHour.toString().padStart(2, '0')}:${endMin.toString().padStart(2, '0')}`;
+                    
+                    times.push({
+                        start: timeStr,
+                        end: endTimeStr
+                    });
+                }
+            }
+            
+            list.innerHTML = times.map(t => `
+                <button class="option-btn ${bookingState.startTime === t.start ? 'selected' : ''}" 
+                        onclick="selectStartTime('${t.start}', '${t.end}')">
+                    <div style="font-size: 1.2rem; font-weight: 600;">${t.start}</div>
+                    <div style="font-size: 0.85rem; color: #64748b; margin-top: 0.25rem;">Fin: ${t.end}</div>
+                </button>
+            `).join('');
+        }
+
+        function selectStartTime(start, end) {
+            bookingState.startTime = start;
+            bookingState.endTime = end;
+            renderStartTimes();
             renderSummary();
             document.getElementById('summaryCard').classList.remove('hidden');
             document.getElementById('summaryCard').scrollIntoView({ behavior: 'smooth' });
         }
 
         function renderSummary() {
+            if (!bookingState.startTime) return;
+
             const laundry = LAUNDRIES.find(l => l.id === bookingState.laundry);
             const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
             const machineTypeName = bookingState.machineType === 'washer' ? 'Lave-linge' : 'Sèche-linge';
@@ -1064,12 +1061,6 @@
                 day: 'numeric' 
             });
             
-            const [hours, minutes] = bookingState.slot.time.split(':').map(Number);
-            const endTime = new Date();
-            endTime.setHours(hours);
-            endTime.setMinutes(minutes + program.duration);
-            const endTimeStr = endTime.toTimeString().slice(0, 5);
-            
             document.getElementById('summaryDetails').innerHTML = `
                 <div class="summary-row">
                     <span class="summary-label">Laverie</span>
@@ -1081,7 +1072,7 @@
                 </div>
                 <div class="summary-row">
                     <span class="summary-label">Horaire</span>
-                    <span class="summary-value">${bookingState.slot.time} - ${endTimeStr}</span>
+                    <span class="summary-value">${bookingState.startTime} - ${bookingState.endTime}</span>
                 </div>
                 <div class="summary-row">
                     <span class="summary-label">Type de machine</span>
@@ -1106,80 +1097,155 @@
             const laundry = LAUNDRIES.find(l => l.id === bookingState.laundry);
             const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
             
-            const newReservation = {
-                id: Date.now(),
-                laundryId: bookingState.laundry,
-                laundry: laundry.name,
-                date: bookingState.date,
-                time: bookingState.slot.time,
-                machineType: bookingState.machineType,
-                program: program.name,
-                duration: program.duration,
-                price: parseFloat(bookingState.slot.price),
-                status: 'confirmed'
-            };
-            
-            reservations.unshift(newReservation);
-            
-            alert('✓ Réservation confirmée !\n\nRendez-vous le ' + bookingState.date + ' à ' + bookingState.slot.time + '\n\nPrix : ' + bookingState.slot.price + '€');
-            
-            bookingState = { laundry: null, date: null, machineType: null, program: null, slot: null };
-            showBooking();
+            try {
+                const machineId = bookingState.slot.available[0];
+                if (!machineId) throw new Error("No machine ID");
+
+                const bookingStartDate = new Date(bookingState.date + 'T00:00:00');
+                const bookingEndDate = new Date(bookingStartDate);
+
+                let [hours, minutes] = bookingState.startTime.split(':').map(Number);
+                bookingStartDate.setHours(hours);
+                bookingStartDate.setMinutes(minutes);
+
+                [hours, minutes] = bookingState.endTime.split(':').map(Number);
+                bookingEndDate.setHours(hours);
+                bookingEndDate.setMinutes(minutes);
+
+                fetch("/api/bookings", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        userId: currentUser.id,
+                        machineId,
+                        startDate: bookingStartDate.toLocaleString("sv-SE"),
+                        endDate: bookingEndDate.toLocaleString("sv-SE"),
+                    }),
+                }).then(response => {
+                    if (!response.ok) throw new Error("HTTP status error");
+
+                    alert('✓ Réservation confirmée !\n\nRendez-vous le ' + bookingState.date + ' à ' + bookingState.startTime + '\n\nPrix : ' + bookingState.slot.price + '€');
+                    
+                    bookingState = { laundry: null, date: null, machineType: null, program: null, slot: null };
+                    showBooking();
+                });
+            } catch (error) {
+                alert("Erreur lors de la confirmation de la réservation");
+            }
         }
 
-        // History functions
-        function renderHistory() {
+        async function renderHistory() {
             const list = document.getElementById('reservationList');
             
-            if (reservations.length === 0) {
+            try {
+                const response = await fetch(`/api/users/${currentUser.id}/bookings`);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch bookings');
+                }
+                
+                const data = await response.json();
+                const bookings = data.bookings;
+                
+                if (bookings.length === 0) {
+                    list.innerHTML = `
+                        <div class="card" style="text-align: center; padding: 60px 20px;">
+                            <div style="font-size: 64px; margin-bottom: 20px;">📜</div>
+                            <h3 style="font-size: 20px; margin-bottom: 12px;">Aucune réservation</h3>
+                            <p style="color: #6b7280; margin-bottom: 24px;">Vous n'avez pas encore effectué de réservation</p>
+                            <button class="btn-primary" onclick="showBooking()" style="max-width: 300px; margin: 0 auto;">
+                                Faire une réservation
+                            </button>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                list.innerHTML = bookings.map(booking => {
+                    // Parse start datetime
+                    const startDate = new Date(booking.start);
+                    const dateStr = startDate.toLocaleDateString('fr-FR', { 
+                        weekday: 'long', 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    });
+                    const timeStr = startDate.toLocaleTimeString('fr-FR', { 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                    });
+                    
+                    // Calculate duration in minutes
+                    const endDate = new Date(booking.end);
+                    const duration = Math.round((endDate - startDate) / (1000 * 60));
+                    
+                    const icon = booking.machine.type === 'washing' ? '🌊' : '🔥';
+                    const iconClass = 'icon-washer';
+                    
+                    let statusClass, statusText;
+                    switch (booking.state) {
+                        case 'created':
+                            statusClass = 'status-confirmed';
+                            statusText = 'À venir';
+                            break;
+                        case 'completed':
+                            statusClass = 'status-completed';
+                            statusText = 'Terminée';
+                            break;
+                        case 'missed':
+                            statusClass = 'status-missed';
+                            statusText = 'Manquée';
+                            break;
+                        default:
+                            statusClass = 'status-confirmed';
+                            statusText = 'À venir';
+                    }
+                    
+                    return `
+                        <div class="reservation-card">
+                            <div class="reservation-left">
+                                <div class="reservation-icon ${iconClass}">${icon}</div>
+                                <div>
+                                    <div class="reservation-title">Machine #${booking.machineId}</div>
+                                    <div class="reservation-details">
+                                        <div style="margin-bottom: 4px;">📅 ${dateStr}</div>
+                                        <div style="margin-bottom: 4px;">🕐 ${timeStr} • ${duration} min</div>
+                                        <div style="font-weight: 600; color: #1f2937;">Réservation #${booking.id}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="reservation-right">
+                                <div class="reservation-price">${booking.machine.cyclePrice.toFixed(2)}€</div>
+                                <span class="status-badge ${statusClass}">${statusText}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                
+            } catch (error) {
+                console.error('Error fetching bookings:', error);
                 list.innerHTML = `
                     <div class="card" style="text-align: center; padding: 60px 20px;">
-                        <div style="font-size: 64px; margin-bottom: 20px;">📜</div>
-                        <h3 style="font-size: 20px; margin-bottom: 12px;">Aucune réservation</h3>
-                        <p style="color: #6b7280; margin-bottom: 24px;">Vous n'avez pas encore effectué de réservation</p>
-                        <button class="btn-primary" onclick="showBooking()" style="max-width: 300px; margin: 0 auto;">
-                            Faire une réservation
+                        <div style="font-size: 64px; margin-bottom: 20px;">⚠️</div>
+                        <h3 style="font-size: 20px; margin-bottom: 12px;">Erreur de chargement</h3>
+                        <p style="color: #6b7280; margin-bottom: 24px;">Impossible de charger vos réservations</p>
+                        <button class="btn-primary" onclick="renderHistory()" style="max-width: 300px; margin: 0 auto;">
+                            Réessayer
                         </button>
                     </div>
                 `;
-                return;
             }
-            
-            list.innerHTML = reservations.map(r => {
-                const dateObj = new Date(r.date + 'T00:00:00');
-                const dateStr = dateObj.toLocaleDateString('fr-FR', { 
-                    weekday: 'long', 
-                    year: 'numeric', 
-                    month: 'long', 
-                    day: 'numeric' 
-                });
-                
-                const icon = r.machineType === 'washer' ? '🌊' : '🔥';
-                const iconClass = r.machineType === 'washer' ? 'icon-washer' : 'icon-dryer';
-                const statusClass = r.status === 'confirmed' ? 'status-confirmed' : 'status-completed';
-                const statusText = r.status === 'confirmed' ? 'À venir' : 'Terminée';
-                
-                return `
-                    <div class="reservation-card">
-                        <div class="reservation-left">
-                            <div class="reservation-icon ${iconClass}">${icon}</div>
-                            <div>
-                                <div class="reservation-title">${r.laundry}</div>
-                                <div class="reservation-details">
-                                    <div style="margin-bottom: 4px;">📅 ${dateStr}</div>
-                                    <div style="margin-bottom: 4px;">🕐 ${r.time} • ${r.duration} min</div>
-                                    <div style="font-weight: 600; color: #1f2937;">${r.program}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="reservation-right">
-                            <div class="reservation-price">${r.price.toFixed(2)}€</div>
-                            <span class="status-badge ${statusClass}">${statusText}</span>
-                        </div>
-                    </div>
-                `;
-            }).join('');
         }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const savedUser = loadCurrentUser();
+            if (savedUser) {
+                currentUser = savedUser;
+                showBooking();
+            }
+        });
     </script>
 </body>
 </html>

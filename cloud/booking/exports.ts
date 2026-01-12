@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, lte, notExists, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte, notExists, or, sql } from "drizzle-orm";
 
 import { Booking, Laundromat, Machine, User } from "@db/types.ts";
 import { db } from "@db/client.ts";
@@ -67,6 +67,18 @@ export async function getAvailablesMachines(
         ));
 
     return machineList;
+}
+
+export async function getUserBookings(user: User) {
+    const bookingList = await db.query.bookings.findMany({
+        where: eq(bookings.userId, user.id),
+        with: {
+            machine: true,
+        },
+        orderBy: [desc(bookings.start)],
+    });
+
+    return { user, bookings: bookingList };
 }
 
 export async function getUserActiveBookings(
