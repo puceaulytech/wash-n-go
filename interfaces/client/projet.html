@@ -333,6 +333,129 @@
             margin-top: 0.25rem;
         }
 
+        /* Time Slider Styles */
+        .time-slider-container {
+            padding: 40px 30px;
+        }
+
+        .time-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 0 10px;
+        }
+
+        .time-box {
+            text-align: center;
+            flex: 1;
+        }
+
+        .time-label {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 8px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .time-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #667eea;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .time-separator {
+            font-size: 32px;
+            color: #d1d5db;
+            margin: 0 20px;
+        }
+
+        .slider-wrapper {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .time-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: linear-gradient(to right, #e5e7eb 0%, #e5e7eb 100%);
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .time-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+        }
+
+        .time-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.6);
+        }
+
+        .time-slider::-moz-range-thumb {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+        }
+
+        .time-slider::-moz-range-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.6);
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            padding: 0 5px;
+        }
+
+        .slider-label {
+            font-size: 13px;
+            color: #9ca3af;
+            font-weight: 500;
+        }
+
+        .duration-info {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .duration-text {
+            font-size: 15px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .duration-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
         .reservation-summary {
             background: linear-gradient(135deg, #667eea, #764ba2);
             color: white;
@@ -522,6 +645,15 @@
             .navbar-actions {
                 flex-wrap: wrap;
             }
+
+            .time-value {
+                font-size: 28px;
+            }
+
+            .time-separator {
+                font-size: 24px;
+                margin: 0 10px;
+            }
         }
     </style>
 </head>
@@ -647,10 +779,44 @@
                 <div class="grid-5" id="slotList"></div>
             </div>
 
-            <!-- Step 6: Exact Time Selection -->
+            <!-- Step 6: Exact Time Selection with Slider -->
             <div id="startTimeCard" class="card hidden">
                 <h3 class="card-title">⏰ 6. Heure de début</h3>
-                <div class="grid-4" id="startTimeList"></div>
+                <div class="time-slider-container">
+                    <div class="time-display">
+                        <div class="time-box">
+                            <div class="time-label">Début</div>
+                            <div class="time-value" id="startTimeDisplay">08:00</div>
+                        </div>
+                        <div class="time-separator">→</div>
+                        <div class="time-box">
+                            <div class="time-label">Fin</div>
+                            <div class="time-value" id="endTimeDisplay">09:30</div>
+                        </div>
+                    </div>
+                    
+                    <div class="slider-wrapper">
+                        <input 
+                            type="range" 
+                            class="time-slider" 
+                            id="timeSlider" 
+                            min="0" 
+                            max="100" 
+                            value="0" 
+                            step="1"
+                            oninput="updateTimeFromSlider()"
+                        >
+                        <div class="slider-labels">
+                            <span class="slider-label" id="sliderMinLabel">08:00</span>
+                            <span class="slider-label" id="sliderMaxLabel">20:00</span>
+                        </div>
+                    </div>
+
+                    <div class="duration-info">
+                        <div class="duration-text">Durée du programme</div>
+                        <div class="duration-value" id="durationDisplay">90 minutes</div>
+                    </div>
+                </div>
             </div>
 
             <!-- Reservation Summary -->
@@ -670,7 +836,7 @@
             <div class="navbar-content">
                 <div class="navbar-brand">
                     <span>💧</span>
-                    <a href="/" class="notlink">Wash'n'Go</span>
+                    <a href="/" class="notlink">Wash'n'Go</a>
                 </div>
                 <div class="navbar-actions">
                     <button class="nav-btn nav-btn-secondary" onclick="showBooking()">+ Nouvelle réservation</button>
@@ -718,6 +884,11 @@
 
         // State
         let currentUser = null;
+        let sliderState = {
+            minMinutes: 0,
+            maxMinutes: 0,
+            programDuration: 0
+        };
 
         let bookingState = {
             laundry: null,
@@ -759,6 +930,18 @@
             } catch (err) {
                 console.warn("Failed to refresh user, keeping cached version");
             }
+        }
+
+        // Utility functions for time conversion
+        function minutesToTime(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+        }
+
+        function timeToMinutes(timeStr) {
+            const [hours, mins] = timeStr.split(':').map(Number);
+            return hours * 60 + mins;
         }
 
         // Login functions
@@ -894,16 +1077,6 @@
         async function renderLaundries() {
             await laundromatPromise;
             const list = document.getElementById('laundryList');
-            // list.innerHTML = LAUNDRIES.map(l => `
-            //     <button class="option-btn ${bookingState.laundry === l.id ? 'selected' : ''}" 
-            //             onclick="selectLaundry(${l.id})">
-            //         <div class="option-title">${l.name}</div>
-            //         <div class="option-subtitle">${l.address}</div>
-            //         <div style="margin-top: 12px; font-size: 12px; color: #6b7280;">
-            //             🌊 ${l.washer} LL • 🔥 ${l.dryer} SL
-            //         </div>
-            //     </button>
-            // `).join('');
             list.innerHTML = LAUNDRIES.map(l => `
                 <button class="option-btn ${bookingState.laundry === l.id ? 'selected' : ''}" 
                         onclick="selectLaundry(${l.id})">
@@ -924,6 +1097,7 @@
             document.getElementById('machineCard').classList.add('hidden');
             document.getElementById('programCard').classList.add('hidden');
             document.getElementById('slotCard').classList.add('hidden');
+            document.getElementById('startTimeCard').classList.add('hidden');
             document.getElementById('summaryCard').classList.add('hidden');
             document.getElementById('dateInput').value = '';
         }
@@ -938,6 +1112,7 @@
             }
             document.getElementById('programCard').classList.add('hidden');
             document.getElementById('slotCard').classList.add('hidden');
+            document.getElementById('startTimeCard').classList.add('hidden');
             document.getElementById('summaryCard').classList.add('hidden');
         }
 
@@ -955,6 +1130,7 @@
             renderPrograms();
             document.getElementById('programCard').classList.remove('hidden');
             document.getElementById('slotCard').classList.add('hidden');
+            document.getElementById('startTimeCard').classList.add('hidden');
             document.getElementById('summaryCard').classList.add('hidden');
         }
 
@@ -978,6 +1154,7 @@
             renderPrograms();
             renderSlots();
             document.getElementById('slotCard').classList.remove('hidden');
+            document.getElementById('startTimeCard').classList.add('hidden');
             document.getElementById('summaryCard').classList.add('hidden');
         }
 
@@ -1035,57 +1212,65 @@
         }
 
         function renderStartTimes() {
-            const list = document.getElementById('startTimeList');
             const program = PROGRAMS[bookingState.machineType].find(p => p.id === bookingState.program);
             const [slotStart, slotEnd] = bookingState.slot.time.split(' - ');
             
-            // Parse slot times
-            const [startHour, startMin] = slotStart.split(':').map(Number);
-            const [endHour, endMin] = slotEnd.split(':').map(Number);
+            // Convert times to minutes
+            sliderState.minMinutes = timeToMinutes(slotStart);
+            sliderState.maxMinutes = timeToMinutes(slotEnd);
+            sliderState.programDuration = program.duration;
             
-            const slotStartMinutes = startHour * 60 + startMin;
-            const slotEndMinutes = endHour * 60 + endMin;
-            const programDuration = program.duration;
+            // Calculate max start time (must allow for program duration)
+            const maxStartMinutes = sliderState.maxMinutes - sliderState.programDuration;
             
-            const times = [];
+            // Calculate number of 5-minute steps
+            const totalSteps = Math.floor((maxStartMinutes - sliderState.minMinutes) / 5);
             
-            // Generate 15-minute intervals within the slot
-            for (let minutes = slotStartMinutes; minutes < slotEndMinutes; minutes += 15) {
-                const endMinutes = minutes + programDuration;
-                
-                // Check if the program fits within the slot
-                if (endMinutes <= slotEndMinutes) {
-                    const hour = Math.floor(minutes / 60);
-                    const min = minutes % 60;
-                    const timeStr = `${hour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
-                    
-                    const endHour = Math.floor(endMinutes / 60);
-                    const endMin = endMinutes % 60;
-                    const endTimeStr = `${endHour.toString().padStart(2, '0')}:${endMin.toString().padStart(2, '0')}`;
-                    
-                    times.push({
-                        start: timeStr,
-                        end: endTimeStr
-                    });
-                }
-            }
+            // Update slider
+            const slider = document.getElementById('timeSlider');
+            slider.min = 0;
+            slider.max = totalSteps;
+            slider.value = 0;
             
-            list.innerHTML = times.map(t => `
-                <button class="option-btn ${bookingState.startTime === t.start ? 'selected' : ''}" 
-                        onclick="selectStartTime('${t.start}', '${t.end}')">
-                    <div style="font-size: 1.2rem; font-weight: 600;">${t.start}</div>
-                    <div style="font-size: 0.85rem; color: #64748b; margin-top: 0.25rem;">Fin: ${t.end}</div>
-                </button>
-            `).join('');
+            // Update labels
+            document.getElementById('sliderMinLabel').textContent = slotStart;
+            document.getElementById('sliderMaxLabel').textContent = minutesToTime(maxStartMinutes);
+            
+            // Update duration display
+            document.getElementById('durationDisplay').textContent = `${program.duration} minutes`;
+            
+            // Set initial time
+            updateTimeFromSlider();
         }
 
-        function selectStartTime(start, end) {
-            bookingState.startTime = start;
-            bookingState.endTime = end;
-            renderStartTimes();
-            renderSummary();
-            document.getElementById('summaryCard').classList.remove('hidden');
-            document.getElementById('summaryCard').scrollIntoView({ behavior: 'smooth' });
+        function updateTimeFromSlider() {
+            const slider = document.getElementById('timeSlider');
+            const step = parseInt(slider.value);
+            
+            // Calculate start time in minutes (5 minute increments)
+            const startMinutes = sliderState.minMinutes + (step * 5);
+            const endMinutes = startMinutes + sliderState.programDuration;
+            
+            // Convert to time strings
+            const startTime = minutesToTime(startMinutes);
+            const endTime = minutesToTime(endMinutes);
+            
+            // Update display
+            document.getElementById('startTimeDisplay').textContent = startTime;
+            document.getElementById('endTimeDisplay').textContent = endTime;
+            
+            // Update booking state
+            bookingState.startTime = startTime;
+            bookingState.endTime = endTime;
+            
+            // Update summary if visible
+            if (!document.getElementById('summaryCard').classList.contains('hidden')) {
+                renderSummary();
+            } else {
+                // Show summary when time is selected
+                renderSummary();
+                document.getElementById('summaryCard').classList.remove('hidden');
+            }
         }
 
         function renderSummary() {
@@ -1206,7 +1391,6 @@
                 }
                 
                 list.innerHTML = bookings.map(booking => {
-                    // Parse start datetime
                     const startDate = new Date(booking.start);
                     const dateStr = startDate.toLocaleDateString('fr-FR', { 
                         weekday: 'long', 
@@ -1219,7 +1403,6 @@
                         minute: '2-digit' 
                     });
                     
-                    // Calculate duration in minutes
                     const endDate = new Date(booking.end);
                     const duration = Math.round((endDate - startDate) / (1000 * 60));
                     
