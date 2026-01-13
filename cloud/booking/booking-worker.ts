@@ -1,4 +1,4 @@
-import { and, eq, inArray, notInArray, lt, sql, gte, lte } from "drizzle-orm";
+import { and, eq, gte, inArray, lt, lte, notInArray, sql } from "drizzle-orm";
 
 import { db } from "@db/client.ts";
 import { bookings, laundromats, machines, users } from "@db/schema.ts";
@@ -9,14 +9,12 @@ const DELAY_MS = 10000;
 
 let intervalId: number | undefined;
 
-
 const LOCK_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 const LOCK_CHECK_INTERVAL_MS = 10000;
 
 const lockedMachines = new Set<number>(); // machineId buffer
 
 let lockIntervalId: number | undefined;
-
 
 export function startBookingWorker() {
     intervalId = setInterval(async () => {
@@ -64,7 +62,7 @@ export function startBookingWorker() {
             console.error("Error in Booking worker loop");
         }
     }, DELAY_MS);
-    
+
     lockIntervalId = setInterval(async () => {
         const now = new Date();
         const windowEnd = new Date(now.getTime() + LOCK_WINDOW_MS);
@@ -78,7 +76,10 @@ export function startBookingWorker() {
                 })
                 .from(bookings)
                 .innerJoin(machines, eq(bookings.machineId, machines.id))
-                .innerJoin(laundromats, eq(machines.laundromatId, laundromats.id))
+                .innerJoin(
+                    laundromats,
+                    eq(machines.laundromatId, laundromats.id),
+                )
                 .where(and(
                     eq(bookings.state, "created"),
                     gte(bookings.start, dateToMySQLDatetime(now)),

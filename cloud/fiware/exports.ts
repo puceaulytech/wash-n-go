@@ -73,24 +73,30 @@ export async function registerDevice(machine: Machine) {
                         timezone: "Europe/Paris",
                         attributes: [
                             {
-                                "object_id": "t",
-                                "name": "temperature",
-                                "type": "Number",
+                                object_id: "t",
+                                name: "temperature",
+                                type: "Number",
+                                metadata: {
+                                    unit: { type: "Text", value: "CEL" },
+                                },
                             },
                             {
-                                "object_id": "rpm",
-                                "name": "spinSpeed",
-                                "type": "Number",
+                                object_id: "rpm",
+                                name: "spinSpeed",
+                                type: "Number",
+                                metadata: {
+                                    unit: { type: "Text", value: "RPM" },
+                                },
                             },
                             {
-                                "object_id": "door",
-                                "name": "doorOpen",
-                                "type": "Boolean",
+                                object_id: "door",
+                                name: "doorOpen",
+                                type: "Boolean",
                             },
                             {
-                                "object_id": "working",
-                                "name": "cycleLaunched",
-                                "type": "Boolean",
+                                object_id: "working",
+                                name: "cycleLaunched",
+                                type: "Boolean",
                             },
                         ],
                         commands: [
@@ -163,19 +169,21 @@ export async function lockMachine(machine: Machine, laundromat: Laundromat) {
     const entityId = `Machine:${getDeviceName(machine)}`;
 
     await fetch(
-            CONTEXT_BROKER_URL + CONTEXT_BROKER_ENTITIES_URI +
-        `/${entityId}/attrs`, {
-        method: "PATCH",
-        headers: {
-            "Content-Type": "application/json",
-            "fiware-service": getServiceName(laundromat),
-            "fiware-servicepath": "/machines",
-        },
-        body: JSON.stringify({
-            lock: {
-                type: "command",
-                value: "",
+        CONTEXT_BROKER_URL + CONTEXT_BROKER_ENTITIES_URI +
+            `/${entityId}/attrs`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                "fiware-service": getServiceName(laundromat),
+                "fiware-servicepath": "/machines",
             },
-        }),
-    });
+            body: JSON.stringify({
+                lock: {
+                    type: "command",
+                    value: "",
+                },
+            }),
+        },
+    );
 }
