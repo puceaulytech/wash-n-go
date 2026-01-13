@@ -1,6 +1,7 @@
 import { Laundromat, Machine } from "@db/types.ts";
 
 const CONTEXT_BROKER_URL = "http://orion:1026";
+const CONTEXT_BROKER_ENTITIES_URI = "/v2/entities";
 const CONTEXT_BROKER_SUBSCRIPTION_URI = "/v2/subscriptions";
 
 const IOT_AGENT_URL = "http://iot-agent:4041";
@@ -64,7 +65,7 @@ export async function registerDevice(machine: Machine) {
                 },
                 body: JSON.stringify({
                     devices: [{
-                        "device_id": getDeviceId(machine),
+                        "device_id": getDeviceId(machine), // maybe this should be device name?
                         "entity_name": `Machine:${getDeviceName(machine)}`,
                         "entity_type": "Machine",
                         protocol: "PDI-IoTA-UltraLight",
@@ -156,4 +157,25 @@ export async function createSubscription(laundromat: Laundromat) {
     } catch (error) {
         throw error;
     }
+}
+
+export async function lockMachine(machine: Machine, laundromat: Laundromat) {
+    const entityId = `Machine:${getDeviceName(machine)}`;
+
+    await fetch(
+            CONTEXT_BROKER_URL + CONTEXT_BROKER_ENTITIES_URI +
+        `/${entityId}/attrs`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+            "fiware-service": getServiceName(laundromat),
+            "fiware-servicepath": "/machines",
+        },
+        body: JSON.stringify({
+            lock: {
+                type: "command",
+                value: "",
+            },
+        }),
+    });
 }

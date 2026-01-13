@@ -227,6 +227,7 @@ class WashingMachineManager:
     def __init__(self):
         self.machines: Dict[str, WashingMachine] = {}
         self.mqtt_client = None
+        self.loop = asyncio.get_running_loop()
         self._setup_mqtt()
     
     def _setup_mqtt(self):
@@ -236,6 +237,7 @@ class WashingMachineManager:
         # MQTT callbacks
         self.mqtt_client.on_connect = self._on_mqtt_connect
         self.mqtt_client.on_disconnect = self._on_mqtt_disconnect
+        self.mqtt_client.on_message = self._on_mqtt_message
         
         try:
             self.mqtt_client.connect(MQTT_BROKER, MQTT_PORT, 60)
@@ -247,12 +249,51 @@ class WashingMachineManager:
     def _on_mqtt_connect(self, client, userdata, flags, rc):
         if rc == 0:
             print("✓ MQTT connection successful")
+            # Subscribe to command topics for all connected machines
+            self._subscribe_to_all_machines()
         else:
             print(f"✗ MQTT connection failed with code {rc}")
     
     def _on_mqtt_disconnect(self, client, userdata, rc):
         if rc != 0:
             print(f"⚠ Unexpected MQTT disconnection (code {rc})")
+    
+    def _on_mqtt_message(self, client, userdata, msg):
+        """Handle incoming MQTT messages"""
+        topic = msg.topic
+        payload = msg.payload.decode('utf-8')
+        
+        if LOGGING_ENABLED:
+            print(f"📥 MQTT Message received on {topic}: {payload}")
+        
+        # Parse topic to extract machine ID
+        # Expected format: /secure_key/washing_X/cmd
+        match = re.search(r'/washing_(\d+)/cmd', topic)
+        if not match:
+            return
+        
+        machine_id = int(match.group(1))
+        
+        # Parse payload: expected format "washing_X@lock|"
+        if '@lock|' in payload:
+            print(f"🔒 Lock command received for Machine {machine_id}")
+            # Find the machine and lock it
+            machine = self.get_machine_by_id(machine_id)
+            if machine and machine.connected:
+                asyncio.run_coroutine_threadsafe(
+                    machine.lock_door(),
+                    self.loop
+                )
+            else:
+                print(f"✗ Machine {machine_id} not found or not connected")
+    
+    def _subscribe_to_all_machines(self):
+        """Subscribe to MQTT command topics for all machines"""
+        for machine in self.machines.values():
+            if machine.machine_id:
+                topic = f"/{LAUNDRY_API_KEY}/washing_{machine.machine_id}/cmd"
+                self.mqtt_client.subscribe(topic)
+                print(f"📡 Subscribed to: {topic}")
     
     async def scan(self, timeout: float = 5.0) -> List[str]:
         print(f"Scanning for washing machines (timeout: {timeout}s)...")
@@ -283,6 +324,9 @@ class WashingMachineManager:
         
         connected_count = sum(results)
         print(f"\n✓ Connected to {connected_count}/{len(self.machines)} machines\n")
+        
+        # Subscribe to MQTT command topics after connecting
+        self._subscribe_to_all_machines()
     
     async def disconnect_all(self):
         tasks = [machine.disconnect() for machine in self.machines.values() 

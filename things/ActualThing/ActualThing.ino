@@ -11,6 +11,8 @@
 #define LOCK_CMD_CHAR_UUID "beb5483e-36e1-4688-b7f5-ea07361b26ac"
 #define START_CMD_CHAR_UUID "beb5483e-36e1-4688-b7f5-ea07361b26ad"
 
+#define LED_PIN 25
+
 BLEServer* pServer = NULL;
 BLECharacteristic* pTempChar = NULL;
 BLECharacteristic* pSpeedChar = NULL;
@@ -88,7 +90,6 @@ void startCycle() {
     cycleStartTime = millis();
     doorOpen = 0;    // Close door
     cycleActive = 1; // Activate cycle
-    doorLocked = 1;  // Lock door
     Serial.println("=== CYCLE STARTED ===");
   }
 }
@@ -146,6 +147,9 @@ void updateSimulation() {
 
 void setup() {
   Serial.begin(115200);
+
+  pinMode(LED_PIN, OUTPUT);
+
   Serial.println("Starting BLE Washing Machine Server...");
 
   // Create BLE Device
@@ -250,4 +254,6 @@ void loop() {
   if (deviceConnected && !oldDeviceConnected) {
     oldDeviceConnected = deviceConnected;
   }
+
+  digitalWrite(LED_PIN, doorLocked ? HIGH : LOW);
 }

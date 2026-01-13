@@ -98,6 +98,8 @@ async def handle_booking_flow(user: Dict, manager: WashingMachineManager):
     if not machine.connected:
         print(f"✗ Machine {machine.name} is not connected.")
         return
+
+    await machine.unlock_door()
     
     print(f"\nStarting cycle on {machine.name}...")
     success = await machine.start_cycle()
