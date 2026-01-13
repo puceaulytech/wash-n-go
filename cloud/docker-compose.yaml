@@ -27,6 +27,8 @@ services:
     container_name: auth
     env_file:
       - .env
+    environment:
+      - TZ=Europe/Paris
     expose:
       - "8000"
     networks:
@@ -42,6 +44,8 @@ services:
     container_name: booking
     env_file:
       - .env
+    environment:
+      - TZ=Europe/Paris
     expose:
       - "8001"
     networks:
@@ -57,6 +61,8 @@ services:
     container_name: fiware
     env_file:
       - .env
+    environment:
+      - TZ=Europe/Paris
     expose:
       - "8100"
     networks:
@@ -71,6 +77,8 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    environment:
+      - TZ=Europe/Paris
     ports:
       - "3306:3306"
     volumes:

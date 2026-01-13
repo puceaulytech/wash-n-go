@@ -855,6 +855,7 @@
             document.getElementById('bookingPage').classList.remove('hidden');
             document.getElementById('historyPage').classList.add('hidden');
             updateUserScoreUI();
+            refreshCurrentUser();
             renderLaundries();
             
             // Set min and max dates
@@ -871,6 +872,7 @@
             document.getElementById('bookingPage').classList.add('hidden');
             document.getElementById('historyPage').classList.remove('hidden');
             updateUserScoreUI();
+            refreshCurrentUser();
             renderHistory();
         }
 

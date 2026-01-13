@@ -29,7 +29,7 @@ export async function isMachineAvailable(
             eq(bookings.machineId, machine.id),
             or(
                 eq(bookings.state, "created"),
-                eq(bookings.state, "completed"),
+                eq(bookings.state, "ongoing"),
             ),
             lte(bookings.start, dateToMySQLDatetime(windowEnd)),
             gte(bookings.end, dateToMySQLDatetime(startingFrom)),
@@ -58,7 +58,7 @@ export async function getAvailablesMachines(
                         eq(bookings.machineId, machines.id),
                         or(
                             eq(bookings.state, "created"),
-                            eq(bookings.state, "completed"),
+                            eq(bookings.state, "ongoing"),
                         ),
                         lte(bookings.start, dateToMySQLDatetime(windowEnd)),
                         gte(bookings.end, dateToMySQLDatetime(now)),
