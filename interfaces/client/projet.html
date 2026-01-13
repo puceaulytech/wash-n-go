@@ -495,6 +495,11 @@
             color: #065f46;
         }
 
+        .status-ongoing {
+            background-color: #ffedd5;
+            color: #9a3412;
+        }
+
         .status-completed {
             background: #f3f4f6;
             color: #6b7280;
@@ -735,6 +740,27 @@
             localStorage.removeItem("currentUser");
         }
 
+        async function refreshCurrentUser() {
+            if (!currentUser?.id) return;
+
+            try {
+                const freshUser = await fetch(`/api/users/${currentUser.id}`)
+                    .then(res => {
+                        if (!res.ok) throw new Error("Failed to fetch user");
+                        return res.json();
+                    });
+
+                // Update memory + localStorage
+                currentUser = freshUser;
+                saveCurrentUser(freshUser);
+
+                // Update score wherever it is shown
+                updateUserScoreUI();
+            } catch (err) {
+                console.warn("Failed to refresh user, keeping cached version");
+            }
+        }
+
         // Login functions
         function showLogin() {
             document.getElementById('loginForm').classList.remove('hidden');
@@ -828,7 +854,7 @@
             document.getElementById('loginPage').classList.add('hidden');
             document.getElementById('bookingPage').classList.remove('hidden');
             document.getElementById('historyPage').classList.add('hidden');
-            document.getElementById('userRating').textContent = (currentUser.score/10).toFixed(1);
+            updateUserScoreUI();
             renderLaundries();
             
             // Set min and max dates
@@ -844,8 +870,22 @@
             document.getElementById('loginPage').classList.add('hidden');
             document.getElementById('bookingPage').classList.add('hidden');
             document.getElementById('historyPage').classList.remove('hidden');
-            document.getElementById('historyRating').textContent = (currentUser.score/10).toFixed(1) + '/5';
+            updateUserScoreUI();
             renderHistory();
+        }
+
+        function updateUserScoreUI() {
+            const score = (currentUser.score / 10).toFixed(1);
+
+            const userRatingEl = document.getElementById('userRating');
+            if (userRatingEl) {
+                userRatingEl.textContent = score;
+            }
+
+            const historyRatingEl = document.getElementById('historyRating');
+            if (historyRatingEl) {
+                historyRatingEl.textContent = score + '/5';
+            }
         }
 
         // Booking functions
@@ -1190,6 +1230,10 @@
                             statusClass = 'status-confirmed';
                             statusText = 'À venir';
                             break;
+                        case 'ongoing':
+                            statusClass = 'status-ongoing';
+                            statusText = 'En cours';
+                            break;
                         case 'completed':
                             statusClass = 'status-completed';
                             statusText = 'Terminée';
@@ -1244,6 +1288,9 @@
             if (savedUser) {
                 currentUser = savedUser;
                 showBooking();
+                updateUserScoreUI();
+
+                refreshCurrentUser();
             }
         });
     </script>
