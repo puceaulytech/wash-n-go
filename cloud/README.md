@@ -27,7 +27,8 @@ This API provides functionality for managing users, laundromats, machines, and b
     "id": 1,
     "name": "John Doe",
     "email": "john@example.com",
-    "isAdmin": false
+    "isAdmin": false,
+    "score": 3.0
   }
 ]
 ```
@@ -55,7 +56,8 @@ This API provides functionality for managing users, laundromats, machines, and b
   "id": 1,
   "name": "John Doe",
   "email": "john@example.com",
-  "isAdmin": true
+  "isAdmin": true,
+  "score": 3.0
 }
 ```
 
@@ -72,7 +74,8 @@ This API provides functionality for managing users, laundromats, machines, and b
   "id": 1,
   "name": "John Doe",
   "email": "john@example.com",
-  "isAdmin": false
+  "isAdmin": false,
+  "score": 3.0
 }
 ```
 
@@ -88,7 +91,8 @@ This API provides functionality for managing users, laundromats, machines, and b
 {
   "name": "Jane Doe",
   "email": "jane@example.com",
-  "isAdmin": true
+  "isAdmin": true,
+  "score": 3.0
 }
 ```
 
@@ -99,7 +103,8 @@ This API provides functionality for managing users, laundromats, machines, and b
   "id": 1,
   "name": "Jane Doe",
   "email": "jane@example.com",
-  "isAdmin": true
+  "isAdmin": true,
+  "score": 3.0
 }
 ```
 
@@ -116,7 +121,8 @@ This API provides functionality for managing users, laundromats, machines, and b
   "id": 1,
   "name": "John Doe",
   "email": "john@example.com",
-  "isAdmin": false
+  "isAdmin": false,
+  "score": 3.0
 }
 ```
 
@@ -204,7 +210,7 @@ This API provides functionality for managing users, laundromats, machines, and b
   "machines": [
     {
       "id": 5,
-      "type": "Washing Machine",
+      "type": "washing",
       "laundromatId": 1,
       "cyclePrice": 5.0,
       "fiwareRegistered": true
@@ -269,7 +275,7 @@ This API provides functionality for managing users, laundromats, machines, and b
   "machines": [
     {
       "id": 5,
-      "type": "Washing Machine",
+      "type": "washing",
       "laundromatId": 1,
       "cyclePrice": 5.0,
       "fiwareRegistered": true
@@ -293,24 +299,35 @@ This API provides functionality for managing users, laundromats, machines, and b
 
 ```json
 {
-  "switchPoints": [
-    "00:00:00",
-    "08:00:00",
-    "09:30:00",
-    "11:00:00",
-    "23:59:59"
-  ],
-  "availability": [
-    5,
-    3,
-    4,
-    5
-  ]
+  "washing": {
+    "switchPoints": [
+      "00:00:00",
+      "08:00:00",
+      "09:30:00",
+      "11:00:00",
+      "23:59:59"
+    ],
+    "availability": [
+      [1, 4, 5],
+      [1, 5],
+      [1, 4, 5],
+      [1, 2, 4, 5]
+    ]
+  },
+  "drying": {
+    "switchPoints": [
+      "00:00:00",
+      "23:59:59"
+    ],
+    "availability": [
+      [3]
+    ]
+  },
 }
 ```
 
 * `switchPoints` – key times when bookings start or end
-* `availability` – number of machines available between each consecutive switch point
+* `availability` – ids of machines available between each consecutive switch point
 
 ---
 
@@ -326,7 +343,7 @@ This API provides functionality for managing users, laundromats, machines, and b
 [
   {
     "id": 5,
-    "type": "Washing Machine",
+    "type": "washing",
     "laundromatId": 1,
     "cyclePrice": 5.0,
     "fiwareRegistered": true
@@ -373,7 +390,7 @@ This API provides functionality for managing users, laundromats, machines, and b
 ```json
 {
   "id": 5,
-  "type": "Washing Machine",
+  "type": "washing",
   "laundromatId": 1,
   "cyclePrice": 5.0,
   "fiwareRegistered": true
@@ -419,7 +436,7 @@ This API provides functionality for managing users, laundromats, machines, and b
 ```json
 {
   "id": 5,
-  "type": "Washing Machine",
+  "type": "washing",
   "laundromatId": 1,
   "cyclePrice": 5.0,
   "fiwareRegistered": true
