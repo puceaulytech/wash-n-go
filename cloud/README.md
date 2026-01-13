@@ -134,8 +134,8 @@ This API provides functionality for managing users, laundromats, machines, and b
     "id": 101,
     "userId": 1,
     "machineId": 5,
-    "start": "2026-01-01T10:00:00.000Z",
-    "end": "2026-01-01T11:00:00.000Z"
+    "start": "2026-01-01 10:00:00",
+    "end": "2026-01-01 11:00:00"
   }
 ]
 ```
@@ -344,7 +344,7 @@ This API provides functionality for managing users, laundromats, machines, and b
 
 ```json
 {
-  "type": "Dryer",
+  "type": "drying", //or 'washing'
   "laundromatId": 1,
   "cyclePrice": 3.5
 }
@@ -355,7 +355,7 @@ This API provides functionality for managing users, laundromats, machines, and b
 ```json
 {
   "id": 6,
-  "type": "Dryer",
+  "type": "drying", //or 'washing'
   "laundromatId": 1,
   "cyclePrice": 3.5,
   "fiwareRegistered": true
@@ -390,7 +390,7 @@ This API provides functionality for managing users, laundromats, machines, and b
 
 ```json
 {
-  "type": "Dryer",
+  "type": "drying", //or 'washing'
   "laundromatId": 1,
   "cyclePrice": 4.0
 }
@@ -401,7 +401,7 @@ This API provides functionality for managing users, laundromats, machines, and b
 ```json
 {
   "id": 5,
-  "type": "Dryer",
+  "type": "drying", //or 'washing'
   "laundromatId": 1,
   "cyclePrice": 4.0,
   "fiwareRegistered": true
@@ -456,8 +456,8 @@ This API provides functionality for managing users, laundromats, machines, and b
     "id": 101,
     "userId": 1,
     "machineId": 5,
-    "start": "2026-01-01T10:00:00.000Z",
-    "end": "2026-01-01T11:00:00.000Z"
+    "start": "2026-01-01 10:00:00",
+    "end": "2026-01-01 11:00:00"
   }
 ]
 ```
@@ -474,8 +474,8 @@ This API provides functionality for managing users, laundromats, machines, and b
 {
   "userId": 1,
   "machineId": 5,
-  "startDate": "2026-01-01T10:00:00.000Z",
-  "endDate": "2026-01-01T11:00:00.000Z"
+  "startDate": "2026-01-01 10:00:00",
+  "endDate": "2026-01-01 11:00:00"
 }
 ```
 
@@ -486,8 +486,8 @@ This API provides functionality for managing users, laundromats, machines, and b
   "id": 101,
   "userId": 1,
   "machineId": 5,
-  "start": "2026-01-01T10:00:00.000Z",
-  "end": "2026-01-01T11:00:00.000Z"
+  "start": "2026-01-01 10:00:00",
+  "end": "2026-01-01 11:00:00"
 }
 ```
 
@@ -504,8 +504,8 @@ This API provides functionality for managing users, laundromats, machines, and b
   "id": 101,
   "userId": 1,
   "machineId": 5,
-  "start": "2026-01-01T10:00:00.000Z",
-  "end": "2026-01-01T11:00:00.000Z",
+  "start": "2026-01-01 10:00:00",
+  "end": "2026-01-01 11:00:00",
   "booker": {
     "id": 1,
     "name": "John Doe",
@@ -541,8 +541,8 @@ This API provides functionality for managing users, laundromats, machines, and b
     "id": 101,
     "userId": 1,
     "machineId": 5,
-    "start": "2026-01-01T10:00:00.000Z",
-    "end": "2026-01-01T11:00:00.000Z",
+    "start": "2026-01-01 10:00:00",
+    "end": "2026-01-01 11:00:00",
     "booker": {
       "id": 1,
       "name": "John Doe",
