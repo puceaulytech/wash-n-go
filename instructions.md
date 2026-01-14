@@ -90,62 +90,26 @@ Pour vérifier que les données sont bien transmises et traitées entre les diff
 
 ## II. Partie interface Gérant
 
-1. Aller dans le sous-dossier "/interfaces/manager" : `cd /interfaces/manager`
+1. Aller dans le sous-dossier "/interfaces/manager" : `cd interfaces/manager`
 
 2. Lancer la commande `docker compose up -d` : l'interface Grafana est alors disponible à l'adresse http://localhost:3001
-    - Session Administrateur : identifiant = 'admin' / mot de passe = 'admin'
     - Session du Gérant : identifiant = 'test' / mot de passe = 'test'
+    - Session Administrateur : identifiant = 'admin' / mot de passe = 'admin' _(je la donne au cas où mais elle ne devrait pas être utilisée)_
 
-3. Dans l'interface Grafana, 2 dashboards sont disponibles dans l'onglet "Tableaux de bord", dont le but est de représenter la répartition des réservations d'une laverie pour la semaine à venir :
-    - le premier, intitulé "Launderette1", correspond à une laverie de taille moyenne, équipée de 10 machines (lave-linge ou sèche-linge)
-    - le second, intitulé "Launderette2", correspond à une autre laverie bien plus petite, équipée de seulements 4 machines (lave-linge ou sèche-linge)
+3. Pour ajouter des réservations sur la semaine à venir, que vous pourrez ensuite visualiser dans l'interface Grafana, il suffit de les créer dans la base de données MySQL :
+    - exécuter le script `./generate_sql.sh` qui va créer le fichier "commandes.txt"
+    - ouvrir un terminal dans le conteneur 'mysql' contenant la base de données avec la commande `docker exec -it mysql mysql -u root -p`
+    - entrer le mot de passe `root`
+    - dans le terminal du conteneur 'mysql' que vous venez d'ouvrir :
+      * utiliser la base de données reliée à Grafana : `USE database;`
+        > Cette base de données inclue les tables "launderette1" et "launderette2" (créées via la commande "CREATE TABLE launderette**X** (id INT AUTO_INCREMENT PRIMARY KEY, id_user INT NOT NULL, id_machine INT NOT NULL, start DATETIME NOT NULL, end DATETIME NOT NULL);") qui contiennenent chacunes les réservations d'une laverie.
+      * **si ce n'est pas la première fois que vous effectuez cette manipulation**, videz les tables "launderette1" et "launderette2" en entrant les commandes `DELETE FROM launderette1;` puis `DELETE FROM launderette2;`
+      * enregistrer de nouvelles réservations dans les tables en exécutant l'une après l'autre les 2 commandes contenues dans le fichier "interfaces/manager/commandes.txt"
 
-4. Pour ajouter des réservations sur la semaine à venir, que vous pourrez ensuite visualiser dans l'interface Grafana, il suffit de les créer dans la base de données MySQL :
-    - accéder au conteneur de la base de données avec `docker exec -it mysql mysql -u root -p` puis rentrer le mot de passe `root`
-    - utiliser la base de données reliée à Grafana : `USE database;`
-    - enregistrer de nouvelles réservations dans les tables "launderette1" et "launderrette2", qui contiennenent chacunes les réservations d'une laverie :
-      * exemple de commandes pour la laverie "launderette1" **(à l'aide de l'outil "Rechercher et Remplacer", remplacer toutes les occurrences de 'DATE_DU_JOUR' par la date du jour au format 'YYYY-MM-JJ')** :
-      ```bash
-      INSERT INTO launderette1 (id_user, id_machine, start, end) VALUES 
-      (101, 1, 'DATE_DU_JOUR 08:00:00', 'DATE_DU_JOUR 09:00:00'),
-      (102, 2, 'DATE_DU_JOUR 08:15:00', 'DATE_DU_JOUR 09:15:00'),
-      (105, 5, 'DATE_DU_JOUR 08:20:00', 'DATE_DU_JOUR 09:50:00'),
-      (123, 3, 'DATE_DU_JOUR 08:30:00', 'DATE_DU_JOUR 09:00:00'),
-      (44,  4, 'DATE_DU_JOUR 08:30:00', 'DATE_DU_JOUR 10:00:00'),
-      (12,  1, 'DATE_DU_JOUR 08:40:00', 'DATE_DU_JOUR 09:40:00'),
-      (89,  6, 'DATE_DU_JOUR 08:45:00', 'DATE_DU_JOUR 09:15:00'),
-      (33,  7, 'DATE_DU_JOUR 08:50:00', 'DATE_DU_JOUR 09:50:00'),
-      (10,  8, 'DATE_DU_JOUR 08:55:00', 'DATE_DU_JOUR 09:25:00'),
-      (55,  2, 'DATE_DU_JOUR 13:00:00', 'DATE_DU_JOUR 14:30:00'),
-      (56,  3, 'DATE_DU_JOUR 13:15:00', 'DATE_DU_JOUR 13:45:00'),
-      (57,  9, 'DATE_DU_JOUR 13:20:00', 'DATE_DU_JOUR 14:20:00'),
-      (58,  1, 'DATE_DU_JOUR 13:30:00', 'DATE_DU_JOUR 15:00:00'),
-      (59,  5, 'DATE_DU_JOUR 13:45:00', 'DATE_DU_JOUR 14:15:00'),
-      (60,  4, 'DATE_DU_JOUR 18:00:00', 'DATE_DU_JOUR 19:00:00'),
-      (61,  6, 'DATE_DU_JOUR 18:15:00', 'DATE_DU_JOUR 19:45:00'),
-      (62,  7, 'DATE_DU_JOUR 18:30:00', 'DATE_DU_JOUR 19:00:00');
-      ```
-      ```bash
-      INSERT INTO launderette1 (id_user, id_machine, start, end) VALUES 
-      (201, 10, 'DATE_DU_LENDEMAIN 09:00:00', 'DATE_DU_LENDEMAIN 10:30:00'),
-      (202, 11, 'DATE_DU_LENDEMAIN 09:30:00', 'DATE_DU_LENDEMAIN 10:00:00'),
-      (203, 12, 'DATE_DU_LENDEMAIN 09:45:00', 'DATE_DU_LENDEMAIN 11:15:00'),
-      -- Pic de chevauchement vers 15h00
-      (204, 1,  'DATE_DU_LENDEMAIN 14:00:00', 'DATE_DU_LENDEMAIN 15:30:00'),
-      (205, 2,  'DATE_DU_LENDEMAIN 14:10:00', 'DATE_DU_LENDEMAIN 15:10:00'),
-      (206, 3,  'DATE_DU_LENDEMAIN 14:20:00', 'DATE_DU_LENDEMAIN 15:50:00'),
-      (207, 4,  'DATE_DU_LENDEMAIN 14:30:00', 'DATE_DU_LENDEMAIN 15:00:00'),
-      (208, 5,  'DATE_DU_LENDEMAIN 14:40:00', 'DATE_DU_LENDEMAIN 15:40:00'),
-      (209, 6,  'DATE_DU_LENDEMAIN 14:50:00', 'DATE_DU_LENDEMAIN 16:20:00'),
-      (210, 7,  'DATE_DU_LENDEMAIN 14:55:00', 'DATE_DU_LENDEMAIN 15:25:00'),
-      (211, 8,  'DATE_DU_LENDEMAIN 15:00:00', 'DATE_DU_LENDEMAIN 16:00:00'),
-      (212, 9,  'DATE_DU_LENDEMAIN 18:00:00', 'DATE_DU_LENDEMAIN 19:30:00');
-      ```
-
-
-CREATE TABLE launderette1 (id INT AUTO_INCREMENT PRIMARY KEY, id_user INT NOT NULL, id_machine INT NOT NULL, start DATETIME NOT NULL, end DATETIME NOT NULL);
-
-INSERT INTO launderette1 (id_user, id_machine, start, end) VALUES (1, 1, '2025-12-01 12:00:00', '2025-12-01 12:30:00');
+4. Dans l'interface Grafana, 2 dashboards sont disponibles dans le dossier "Laveries" de l'onglet "Tableaux de bord". \
+Leur but est de représenter la répartition des réservations d'une laverie pour la semaine à venir :
+    - le premier, intitulé "Laverie1", correspond à une laverie de taille moyenne, équipée de 10 machines (lave-linge ou sèche-linge)
+    - le second, intitulé "Laverie2", correspond à une autre laverie bien plus petite, équipée de seulements 4 machines (lave-linge ou sèche-linge)
 
 ## III. Partie Cloud
 
