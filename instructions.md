@@ -147,4 +147,92 @@ CREATE TABLE launderette1 (id INT AUTO_INCREMENT PRIMARY KEY, id_user INT NOT NU
 
 INSERT INTO launderette1 (id_user, id_machine, start, end) VALUES (1, 1, '2025-12-01 12:00:00', '2025-12-01 12:30:00');
 
-## III.
+## III. Partie Cloud
+
+Le cloud est composé de nombreux éléments, certains faits par nous et d'autres récupérés d'internet et pour faciliter l'installation et le déploiement nous avons tout regroupé en un seul [docker compose](./cloud/docker-compose.yaml). Il faut néanmoinnéanmoins prérequis.
+
+### Prérequis
+
+Ceci est optionnel mais recommandé : `git` afin de pull le repo, sinon il est possible de télécharger une archive du code source via GitHub.
+Docker est également nécessaire pour pouvoir lancer tous les conteneurs.
+
+#### Optionnel
+- Git
+
+#### Requis
+- Docker
+- Docker Compose v2
+
+### Démarrage du Cloud
+
+Il faut tout d'abord se placer dans le dossier `cloud` :
+```sh
+cd cloud/
+```
+
+Puis construire les images custom (micro-service Deno) :
+```sh
+docker compose build
+```
+
+Et enfin il est possible de démarrer l'ensemble des conteneurs :
+```sh
+docker compose up -d
+```
+
+Après ça seront lancés :
+- Les 3 micro-services HTTP Deno (auth, booking et fiware)
+- NGINX, afin de servir le front et de faire la gateway pour les micro-services
+- MySQL, base de données utilisée par les micro-services
+- Un service de migration (création des tables non-existantes dans la base)
+- La suite Fiware avec son broker MQTT, l'IoT Agent, l'Orion Context Broker et MongoDB
+
+Ensuite, étant donné que l'interface WEB ne permet que la création d'utilisateurs et de réservations, la base de données peut être peuplée manuellement via des requêtes `curl` (ou autre utilitaire HTTP). Pour faciliter ceci lors de la démo, nous avons ajouté un [script](./cloud/populate.sh) qui en effectue quelques unes et qui peut être exécuté via :
+```sh
+./populate.sh
+```
+Ce script s'occupe d'ajouter un utilisateur, deux laveries et trois machines. Sinon la très grande majorité de l'API est documentée [ici](./cloud/README.md).
+
+Pour accéder à l'interface Web servie par le conteneur NGINX, rendez-vous à [http://localhost:8080](http://localhost:8080).
+Comme dit précédemment, cette interface permet de créer des utilisateurs, de se connecter en tant qu'utilisateur et de créer une réservation. Il est aussi possible d'y consulter son score et son historique de réservation (afin notamment de voir l'état de la réservation courante).
+
+En utilisation normale, ce sont les IoT devices qui doivent signaler à l'Edge qu'un cycle de lavage a été lancé et que donc la personne s'est bien rendue à sa réservation dans les temps, or il est possible de mocker ce signalement en se connectant directement au broker MQTT de la suite Fiware. Pour ceci il est possible de, par exemple, utiliser `mosquitto-clients` qui sont des CLI permettant de publier ou de s'abonner à un broker.
+
+Pour signaler le démarrage d'un cycle provenant de la laverie d'ID 1, d'API key "secure_key", de la machine d'ID 1 et de type "washing":
+```sh
+mosquitto_pub -h localhost -p 1884 -t /secure_key/laundro_1_washing_1/attrs -m 'working|true' 
+```
+
+Le Cloud devrait réagir assez rapidement en passant la réservation à l'état "En cours". Il est ensuite possible de mocker la fin du cycle en envoyant le même message avec "working" à false.
+
+## IV. Partie **Edge BLE**
+
+Pour avoir une démonstration ressemblant un peu plus au cas d'utilisation final, nous avons ajouté une Edge dotée de capacités BLE. La faire tourner requiert d'avoir :
+- Python 3
+- Python Venv (optionnel mais recommandé plutôt que d'installer les paquets *"system wide"*
+
+Il y a aussi un firmware ESP32 (qui sont des cartes avec microcontrôleurs dotés de module Bluetooth de base) [ici](./things/ActualThing/ActualThing.ino) qu'il est possible de compiler et flasher afin d'avoir un mock plus ou moins réaliste de données récupérées sur une machine à laver advertised en BLE. Il est tout à fait possible de faire tourner plusieurs ESP32 en même temps afin de mocker toute une laverie ayant plusieurs machines mais pour ceci, veillez à changer le nom de chaque ESP dans le code du firmware à "WashingMachine_X" où X est l'ID de la machine mockée.
+
+Une fois une ou plusieurs ESP32 en fonctionnement, il est possible de lancer l'edge :
+
+```sh
+# création d'un environnement virtuel python
+python -m venv .venv
+# activation de l'environnement virtuel pour le shell courant
+source .venv/bin/activate
+# installation des dépendances
+pip install -r requirements.txt
+# lancement du code de l'edge
+python main.py
+```
+
+Avec l'edge qui tourne, l'ESP32 va réagir aux réservations en se bloquant (LED allumée) jusqu'à l'authentification de l'utilisateur sur la borne puis en démarrant un cycle de lavage (température et vitesse de rotation augmentent). Ainsi l'Edge va signaler au Cloud le bon déroulement du cycle.
+
+### Observer les données Fiware
+
+Nous n'avons pas pu développer la partie interface et utilisation d'un point de vue business des données capteurs remontées au Cloud mais il est possible d'avoir un snapshot à un instant t des données en faisant une requête HTTP au Context Broker :
+```sh
+curl http://localhost:1026/v2/entities/Machine:laundro_1_washing_1 \
+  -H "fiware-service: laundro_1" \
+  -H "fiware-servicepath: /machines"
+```
