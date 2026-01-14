@@ -226,7 +226,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Avec l'edge qui tourne, l'ESP32 va réagir aux réservations en se bloquant (LED allumée) jusqu'à l'authentification de l'utilisateur sur la borne puis en démarrant un cycle de lavage (température et vitesse de rotation augmentent). Ainsi l'Edge va signaler au Cloud du bon déroulement du cycle.
+Avec l'edge qui tourne, l'ESP32 va réagir aux réservations en se bloquant (LED allumée) jusqu'à l'authentification de l'utilisateur sur la borne puis en démarrant un cycle de lavage (température et vitesse de rotation augmentent). Ainsi l'Edge va signaler au Cloud le bon déroulement du cycle.
 
 ### Observer les données Fiware
 
