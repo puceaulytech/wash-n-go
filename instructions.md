@@ -3,11 +3,11 @@
 > Groupe 6 : Baptiste BILLEBAUT + Logan LUCAS + Élian DELMAS\
 > **Wash'n'Go**
 
+## I. Partie Edge et Things
+
 ### Prérequis
 - **Docker** & **Docker Compose**
 - **Python 3.x**
-
-## I. Partie Edge et Things
 
 ### 1. Couche Edge (Services)
 
