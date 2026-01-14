@@ -103,7 +103,7 @@ Pour vérifier que les données sont bien transmises et traitées entre les diff
     - dans le terminal du conteneur 'mysql' que vous venez d'ouvrir :
       * sélectionner la base de données reliée à Grafana avec la commande `USE database;`
         > Cette base de données inclu les tables "launderette1" et "launderette2" (créées via la commande "CREATE TABLE launderette**X** (id INT AUTO_INCREMENT PRIMARY KEY, id_user INT NOT NULL, id_machine INT NOT NULL, start DATETIME NOT NULL, end DATETIME NOT NULL);") qui contiennenent chacunes les réservations d'une laverie.
-      * **si ce n'est pas la première fois que vous effectuez cette manipulation**, videz les tables "launderette1" et "launderette2" en entrant les commandes `DELETE FROM launderette1;` puis `DELETE FROM launderette2;`
+      * **si ce n'est pas la première fois que vous effectuez cette manipulation**, vider les tables "launderette1" et "launderette2" en entrant les commandes `DELETE FROM launderette1;` puis `DELETE FROM launderette2;`
       * enregistrer de nouvelles réservations dans les tables en exécutant l'une après l'autre les 2 commandes contenues dans le fichier "interfaces/manager/commandes.txt"
 
 4. Dans l'interface Grafana, 2 dashboards sont disponibles dans le dossier "Laveries" de l'onglet "Tableaux de bord". \
