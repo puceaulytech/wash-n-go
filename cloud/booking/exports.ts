@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, lte, notExists, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lte, notExists, or, sql } from "drizzle-orm";
 
 import { Booking, Laundromat, Machine, User } from "@db/types.ts";
 import { db } from "@db/client.ts";
@@ -29,7 +29,7 @@ export async function isMachineAvailable(
             eq(bookings.machineId, machine.id),
             or(
                 eq(bookings.state, "created"),
-                eq(bookings.state, "completed"),
+                eq(bookings.state, "ongoing"),
             ),
             lte(bookings.start, dateToMySQLDatetime(windowEnd)),
             gte(bookings.end, dateToMySQLDatetime(startingFrom)),
@@ -58,7 +58,7 @@ export async function getAvailablesMachines(
                         eq(bookings.machineId, machines.id),
                         or(
                             eq(bookings.state, "created"),
-                            eq(bookings.state, "completed"),
+                            eq(bookings.state, "ongoing"),
                         ),
                         lte(bookings.start, dateToMySQLDatetime(windowEnd)),
                         gte(bookings.end, dateToMySQLDatetime(now)),
@@ -67,6 +67,18 @@ export async function getAvailablesMachines(
         ));
 
     return machineList;
+}
+
+export async function getUserBookings(user: User) {
+    const bookingList = await db.query.bookings.findMany({
+        where: eq(bookings.userId, user.id),
+        with: {
+            machine: true,
+        },
+        orderBy: [desc(bookings.start)],
+    });
+
+    return { user, bookings: bookingList };
 }
 
 export async function getUserActiveBookings(
@@ -111,6 +123,21 @@ export async function getMachineActiveBooking(
             eq(bookings.machineId, machineId),
             lte(bookings.start, dateToMySQLDatetime(windowStart)),
             gte(bookings.start, dateToMySQLDatetime(now)),
+        ))
+        .limit(1);
+
+    return bookingList[0];
+}
+
+export async function getMachineOngoingBooking(
+    machineId: number,
+): Promise<Booking | undefined> {
+    const bookingList = await db
+        .select()
+        .from(bookings)
+        .where(and(
+            eq(bookings.machineId, machineId),
+            eq(bookings.state, "ongoing"),
         ))
         .limit(1);
 

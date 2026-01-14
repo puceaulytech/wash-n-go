@@ -1,0 +1,20 @@
+{
+    "workspace": [
+        "authentication",
+        "booking",
+        "db",
+        "fiware",
+        "utils"
+    ],
+    "fmt": {
+        "indentWidth": 4,
+        "exclude": ["**/docker-compose.yaml"]
+    },
+    "imports": {
+        "@booking": "./booking/exports.ts",
+        "@db/": "./db/",
+        "@fiware": "./fiware/exports.ts",
+        "@utils/": "./utils/",
+        "drizzle-kit": "npm:drizzle-kit@^0.31.8"
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "version": "7",
+    "dialect": "mysql",
+    "entries": [
+        {
+            "idx": 0,
+            "version": "5",
+            "when": 1768245355958,
+            "tag": "0000_outstanding_gladiator",
+            "breakpoints": true
+        }
+    ]
+}

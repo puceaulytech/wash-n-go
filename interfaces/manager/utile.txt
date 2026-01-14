@@ -1,4 +1,5 @@
 docker exec -it mysql mysql -u root -p
+PASSWORD = root
 
 SHOW DATABASES;
 
@@ -7,3 +8,5 @@ USE database;
 CREATE TABLE launderette1 (id INT AUTO_INCREMENT PRIMARY KEY, id_user INT NOT NULL, id_machine INT NOT NULL, start DATETIME NOT NULL, end DATETIME NOT NULL);
 
 INSERT INTO launderette1 (id_user, id_machine, start, end) VALUES (1, 1, '2025-12-01 12:00:00', '2025-12-01 12:30:00');
+
+curl localhost:8080/api/laundromats/ -X POST -H "Content-Type: application/json" -d '{"name":"Downtown Laundry","address":"123 Main St","apiKey":"secret-key"}'

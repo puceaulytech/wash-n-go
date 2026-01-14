@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réservation Laverie</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-gradient-start: #667eea;
+            --bg-gradient-mid: #764ba2;
+            --bg-gradient-end: #764ba2;
+            --container-bg: linear-gradient(to bottom, #ffffff, #ffffff);
+            --container-border: transparent;
+            --text-primary: #333;
+            --text-secondary: #555;
+            --border-color: #e0e0e0;
+            --focus-color: #667eea;
+            --machine-bg: #f8f9fa;
+            --machine-border: #e0e0e0;
+            --machine-selected-bg: #f0f4ff;
+            --machine-selected-border: #667eea;
+            --price-gradient-start: #667eea;
+            --price-gradient-end: #764ba2;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+            --transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-mid) 50%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        /* Christmas mode variables */
+        body.christmas-mode {
+            --bg-gradient-start: #0f4c5c;
+            --bg-gradient-mid: #1a5f3f;
+            --bg-gradient-end: #8b2635;
+            --container-bg: linear-gradient(to bottom, #f8f4e6, #faf8f1);
+            --container-border: #c41e3a;
+            --text-primary: #165b33;
+            --text-secondary: #2f5641;
+            --border-color: #c41e3a;
+            --focus-color: #165b33;
+            --machine-bg: linear-gradient(to bottom, #fff, #fef8f8);
+            --machine-border: #c41e3a;
+            --machine-selected-bg: linear-gradient(to bottom, #f0fdf4, #dcfce7);
+            --machine-selected-border: #165b33;
+            --price-gradient-start: #c41e3a;
+            --price-gradient-end: #165b33;
+            --shadow-color: rgba(0, 0, 0, 0.2);
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 50px;
+            padding: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 10px;
+        }
+
+        .toggle-icon {
+            font-size: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #ddd;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        body.christmas-mode .toggle-switch {
+            background: #165b33;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        body.christmas-mode .toggle-slider {
+            transform: translateX(30px);
+        }
+
+        /* Snowflakes */
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-100vh) translateX(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) translateX(100px) rotate(360deg);
+                opacity: 0.3;
+            }
+        }
+
+        .snowflake {
+            position: absolute;
+            color: white;
+            user-select: none;
+            animation: snowfall linear infinite;
+            font-size: 20px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        body.christmas-mode .snowflake {
+            opacity: 1;
+        }
+
+        .snowflake:nth-child(1) { left: 10%; animation-duration: 10s; animation-delay: 0s; }
+        .snowflake:nth-child(2) { left: 20%; animation-duration: 12s; animation-delay: 1s; }
+        .snowflake:nth-child(3) { left: 30%; animation-duration: 8s; animation-delay: 2s; }
+        .snowflake:nth-child(4) { left: 40%; animation-duration: 14s; animation-delay: 0s; }
+        .snowflake:nth-child(5) { left: 50%; animation-duration: 10s; animation-delay: 1.5s; }
+        .snowflake:nth-child(6) { left: 60%; animation-duration: 16s; animation-delay: 0.5s; }
+        .snowflake:nth-child(7) { left: 70%; animation-duration: 12s; animation-delay: 3s; }
+        .snowflake:nth-child(8) { left: 80%; animation-duration: 11s; animation-delay: 2s; }
+        .snowflake:nth-child(9) { left: 90%; animation-duration: 9s; animation-delay: 1s; }
+        .snowflake:nth-child(10) { left: 95%; animation-duration: 13s; animation-delay: 0s; }
+
+        .container {
+            background: var(--container-bg);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px var(--shadow-color);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            animation: slideIn 0.5s ease-out;
+            position: relative;
+            border: 3px solid var(--container-border);
+            transition: var(--transition);
+        }
+
+        body.christmas-mode .container {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2), 0 0 50px rgba(255, 255, 255, 0.5);
+        }
+
+        .container::before,
+        .container::after {
+            content: "🌟";
+            position: absolute;
+            font-size: 30px;
+            top: -20px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        body.christmas-mode .container::before,
+        body.christmas-mode .container::after {
+            content: "🎄";
+            opacity: 1;
+        }
+
+        .container::before {
+            left: 20px;
+        }
+
+        .container::after {
+            right: 20px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: var(--text-primary);
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+            transition: var(--transition);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: var(--transition);
+        }
+
+        input[type="time"],
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: var(--transition);
+            background-color: white;
+            cursor: pointer;
+        }
+
+        input[type="time"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--focus-color);
+            box-shadow: 0 0 0 3px var(--focus-color)33;
+        }
+
+        .machine-selection {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .machine-option {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .machine-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .machine-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            border: 2px solid var(--machine-border);
+            border-radius: 15px;
+            transition: var(--transition);
+            background: var(--machine-bg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .machine-label::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            transform: rotate(45deg);
+            transition: all 0.5s ease;
+            opacity: 0;
+        }
+
+        .machine-option input[type="radio"]:checked + .machine-label {
+            border-color: var(--machine-selected-border);
+            background: var(--machine-selected-bg);
+            transform: scale(1.05);
+            box-shadow: 0 0 20px var(--machine-selected-border)33;
+        }
+
+        .machine-option input[type="radio"]:checked + .machine-label::before {
+            opacity: 1;
+        }
+
+        .machine-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .machine-option:hover .machine-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .machine-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .price-display {
+            background: linear-gradient(135deg, var(--price-gradient-start) 0%, var(--price-gradient-end) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+            transform: scale(0);
+            animation: popIn 0.3s ease-out forwards;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .price-display::before {
+            content: "💰";
+            position: absolute;
+            font-size: 100px;
+            opacity: 0.1;
+            top: -20px;
+            right: -20px;
+            transform: rotate(15deg);
+            transition: content 0.5s ease;
+        }
+
+        body.christmas-mode .price-display::before {
+            content: "⭐";
+        }
+
+        @keyframes popIn {
+            to {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        .price-label {
+            font-size: 18px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .price-value {
+            font-size: 48px;
+            font-weight: 700;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        body.christmas-mode .price-value {
+            animation: twinkle 2s ease-in-out infinite;
+        }
+
+        .price-details {
+            margin-top: 15px;
+            font-size: 14px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Candy cane stripes for Christmas mode */
+        .price-display::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 200%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255, 255, 255, 0.1) 10px,
+                rgba(255, 255, 255, 0.1) 20px
+            );
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        body.christmas-mode .price-display::after {
+            opacity: 1;
+            animation: candycane 20s linear infinite;
+        }
+
+        @keyframes candycane {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(50%); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .machine-selection {
+                grid-template-columns: 1fr;
+            }
+
+            .price-value {
+                font-size: 36px;
+            }
+
+            .theme-toggle {
+                top: 10px;
+                right: 10px;
+            }
+
+            .toggle-container {
+                padding: 0 5px;
+            }
+
+            .toggle-icon {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Theme Toggle -->
+    <div class="theme-toggle">
+        <div class="toggle-container">
+            <span class="toggle-icon">☀️</span>
+            <div class="toggle-switch" onclick="toggleTheme()">
+                <div class="toggle-slider"></div>
+            </div>
+            <span class="toggle-icon">🎅</span>
+        </div>
+    </div>
+
+    <!-- Snowflakes -->
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+
+    <div class="container">
+        <h1 id="pageTitle">🧺 Réservation Laverie</h1>
+        
+        <form id="laundryForm">
+            <div class="form-group">
+                <label for="startTime">Heure de début</label>
+                <input type="time" id="startTime" required>
+            </div>
+
+            <div class="form-group">
+                <label>Type de machine</label>
+                <div class="machine-selection">
+                    <div class="machine-option">
+                        <input type="radio" id="washer" name="machineType" value="washer" required>
+                        <label class="machine-label" for="washer">
+                            <div class="machine-icon" id="washerIcon">🌊</div>
+                            <div class="machine-name">Lave-linge</div>
+                        </label>
+                    </div>
+                    <div class="machine-option">
+                        <input type="radio" id="dryer" name="machineType" value="dryer" required>
+                        <label class="machine-label" for="dryer">
+                            <div class="machine-icon" id="dryerIcon">🔥</div>
+                            <div class="machine-name">Sèche-linge</div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="program">Programme</label>
+                <select id="program" required>
+                    <option value="">Sélectionnez un programme</option>
+                </select>
+            </div>
+        </form>
+
+        <div id="priceDisplay" class="price-display hidden">
+            <div class="price-label">Prix total</div>
+            <div class="price-value" id="totalPrice">0.00€</div>
+            <div class="price-details" id="priceDetails"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration des programmes
+        const programsNormal = {
+            washer: [
+                { name: 'Coton 60°C', duration: 90, basePrice: 3.50 },
+                { name: 'Coton 40°C', duration: 75, basePrice: 3.00 },
+                { name: 'Synthétique 40°C', duration: 60, basePrice: 2.50 },
+                { name: 'Délicat 30°C', duration: 45, basePrice: 2.00 },
+                { name: 'Rapide 30°C', duration: 30, basePrice: 1.50 },
+                { name: 'Laine 30°C', duration: 50, basePrice: 2.80 }
+            ],
+            dryer: [
+                { name: 'Coton sec', duration: 60, basePrice: 2.50 },
+                { name: 'Coton prêt à ranger', duration: 45, basePrice: 2.00 },
+                { name: 'Synthétique', duration: 40, basePrice: 1.80 },
+                { name: 'Délicat', duration: 30, basePrice: 1.50 },
+                { name: 'Rafraîchir', duration: 20, basePrice: 1.00 }
+            ]
+        };
+
+        const programsChristmas = {
+            washer: [
+                { name: 'Pull de Noël 60°C', duration: 90, basePrice: 3.50 },
+                { name: 'Habits du Père Noël 40°C', duration: 75, basePrice: 3.00 },
+                { name: 'Chaussettes festives 40°C', duration: 60, basePrice: 2.50 },
+                { name: 'Lingerie des fêtes 30°C', duration: 45, basePrice: 2.00 },
+                { name: 'Lavage express lutins 30°C', duration: 30, basePrice: 1.50 },
+                { name: 'Écharpe en laine 30°C', duration: 50, basePrice: 2.80 }
+            ],
+            dryer: [
+                { name: 'Séchage pulls moelleux', duration: 60, basePrice: 2.50 },
+                { name: 'Prêt pour le réveillon', duration: 45, basePrice: 2.00 },
+                { name: 'Délicat flocons', duration: 40, basePrice: 1.80 },
+                { name: 'Douceur hivernale', duration: 30, basePrice: 1.50 },
+                { name: 'Rafraîchir pour les fêtes', duration: 20, basePrice: 1.00 }
+            ]
+        };
+
+        let isChristmasMode = false;
+        let programs = programsNormal;
+
+        // Messages de tarification
+        const rateMessages = {
+            normal: {
+                offPeak: 'Tarif heures creuses (-20%)',
+                peak: 'Tarif heures pleines (+20%)',
+                normal: 'Tarif normal'
+            },
+            christmas: {
+                offPeak: '🌟 Tarif magique nocturne (-20%)',
+                peak: '🎅 Tarif rush des fêtes (+20%)',
+                normal: '🎄 Tarif normal de Noël'
+            }
+        };
+
+        // Tarification selon l'heure (heures creuses/pleines)
+        const hourlyRates = {
+            offPeak: { hours: [22, 23, 0, 1, 2, 3, 4, 5, 6], multiplier: 0.8 },
+            peak: { hours: [18, 19, 20, 21], multiplier: 1.2 },
+            normal: { multiplier: 1.0 }
+        };
+
+        // Éléments DOM
+        const startTimeInput = document.getElementById('startTime');
+        const machineTypeInputs = document.querySelectorAll('input[name="machineType"]');
+        const programSelect = document.getElementById('program');
+        const priceDisplay = document.getElementById('priceDisplay');
+        const totalPriceElement = document.getElementById('totalPrice');
+        const priceDetailsElement = document.getElementById('priceDetails');
+
+        // Toggle theme
+        function toggleTheme() {
+            const body = document.body;
+            const pageTitle = document.getElementById('pageTitle');
+            const washerIcon = document.getElementById('washerIcon');
+            const dryerIcon = document.getElementById('dryerIcon');
+
+            isChristmasMode = !isChristmasMode;
+            
+            if (isChristmasMode) {
+                body.classList.add('christmas-mode');
+                pageTitle.textContent = '🎅 Laverie de Noël 🎄';
+                washerIcon.textContent = '🎁';
+                dryerIcon.textContent = '⛄';
+                programs = programsChristmas;
+            } else {
+                body.classList.remove('christmas-mode');
+                pageTitle.textContent = '🧺 Réservation Laverie';
+                washerIcon.textContent = '🌊';
+                dryerIcon.textContent = '🔥';
+                programs = programsNormal;
+            }
+
+            // Mettre à jour les programmes si une machine est sélectionnée
+            updateProgramOptions();
+        }
+
+        // Initialiser l'heure actuelle
+        const now = new Date();
+        startTimeInput.value = now.toTimeString().slice(0, 5);
+
+        // Gérer le changement de type de machine
+        machineTypeInputs.forEach(input => {
+            input.addEventListener('change', updateProgramOptions);
+        });
+
+        // Gérer les changements de formulaire
+        startTimeInput.addEventListener('change', calculatePrice);
+        programSelect.addEventListener('change', calculatePrice);
+
+        function updateProgramOptions() {
+            const selectedType = document.querySelector('input[name="machineType"]:checked')?.value;
+            
+            if (!selectedType) {
+                programSelect.innerHTML = '<option value="">Sélectionnez d\'abord une machine</option>';
+                return;
+            }
+
+            programSelect.innerHTML = '<option value="">Sélectionnez un programme</option>';
+            
+            programs[selectedType].forEach((program, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `${program.name} (${program.duration} min)`;
+                programSelect.appendChild(option);
+            });
+
+            calculatePrice();
+        }
+
+        function calculatePrice() {
+            const selectedType = document.querySelector('input[name="machineType"]:checked')?.value;
+            const programIndex = programSelect.value;
+            const startTime = startTimeInput.value;
+
+            if (!selectedType || !programIndex || !startTime) {
+                priceDisplay.classList.add('hidden');
+                return;
+            }
+
+            const program = programs[selectedType][programIndex];
+            const hour = parseInt(startTime.split(':')[0]);
+            
+            // Déterminer le multiplicateur tarifaire
+            let rateMultiplier = hourlyRates.normal.multiplier;
+            let rateType = isChristmasMode ? rateMessages.christmas.normal : rateMessages.normal.normal;
+            
+            if (hourlyRates.offPeak.hours.includes(hour)) {
+                rateMultiplier = hourlyRates.offPeak.multiplier;
+                rateType = isChristmasMode ? rateMessages.christmas.offPeak : rateMessages.normal.offPeak;
+            } else if (hourlyRates.peak.hours.includes(hour)) {
+                rateMultiplier = hourlyRates.peak.multiplier;
+                rateType = isChristmasMode ? rateMessages.christmas.peak : rateMessages.normal.peak;
+            }
+
+            const finalPrice = (program.basePrice * rateMultiplier).toFixed(2);
+            
+            // Calculer l'heure de fin
+            const [hours, minutes] = startTime.split(':').map(Number);
+            const endTime = new Date();
+            endTime.setHours(hours);
+            endTime.setMinutes(minutes + program.duration);
+            const endTimeString = endTime.toTimeString().slice(0, 5);
+
+            // Afficher le prix
+            totalPriceElement.textContent = `${finalPrice}€`;
+            priceDetailsElement.innerHTML = `
+                <div>Programme : ${program.name}</div>
+                <div>Durée : ${program.duration} minutes</div>
+                <div>Horaire : ${startTime} - ${endTimeString}</div>
+                <div>${rateType}</div>
+            `;
+            
+            priceDisplay.classList.remove('hidden');
+        }
+
+        // Vérifier si on est en période de Noël (décembre)
+        const currentMonth = new Date().getMonth();
+        if (currentMonth === 11) { // Décembre (0-indexed)
+            toggleTheme(); // Activer automatiquement le thème de Noël
+        }
+    </script>
+</body>
+</html>

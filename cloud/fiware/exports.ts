@@ -1,11 +1,10 @@
 import { Laundromat, Machine } from "@db/types.ts";
 
-// TODO: replace with Docker hostnames
-const CONTEXT_BROKER_URL_DOCKER = "http://orion:1026";
-const CONTEXT_BROKER_URL = "http://localhost:1026";
+const CONTEXT_BROKER_URL = "http://orion:1026";
+const CONTEXT_BROKER_ENTITIES_URI = "/v2/entities";
 const CONTEXT_BROKER_SUBSCRIPTION_URI = "/v2/subscriptions";
 
-const IOT_AGENT_URL = "http://localhost:4041";
+const IOT_AGENT_URL = "http://iot-agent:4041";
 const IOT_AGENT_SERVICES_URI = "/iot/services";
 const IOT_AGENT_DEVICES_URI = "/iot/devices";
 
@@ -34,7 +33,7 @@ export async function registerServiceGroup(laundromat: Laundromat) {
                 body: JSON.stringify({
                     services: [{
                         apikey: laundromat.apiKey,
-                        cbroker: CONTEXT_BROKER_URL_DOCKER,
+                        cbroker: CONTEXT_BROKER_URL,
                         "entity_type": "Machine",
                         resource: "",
                     }],
@@ -66,7 +65,7 @@ export async function registerDevice(machine: Machine) {
                 },
                 body: JSON.stringify({
                     devices: [{
-                        "device_id": getDeviceId(machine),
+                        "device_id": getDeviceId(machine), // maybe this should be device name?
                         "entity_name": `Machine:${getDeviceName(machine)}`,
                         "entity_type": "Machine",
                         protocol: "PDI-IoTA-UltraLight",
@@ -74,24 +73,30 @@ export async function registerDevice(machine: Machine) {
                         timezone: "Europe/Paris",
                         attributes: [
                             {
-                                "object_id": "t",
-                                "name": "temperature",
-                                "type": "Number",
+                                object_id: "t",
+                                name: "temperature",
+                                type: "Number",
+                                metadata: {
+                                    unit: { type: "Text", value: "CEL" },
+                                },
                             },
                             {
-                                "object_id": "rpm",
-                                "name": "spinSpeed",
-                                "type": "Number",
+                                object_id: "rpm",
+                                name: "spinSpeed",
+                                type: "Number",
+                                metadata: {
+                                    unit: { type: "Text", value: "RPM" },
+                                },
                             },
                             {
-                                "object_id": "door",
-                                "name": "doorOpen",
-                                "type": "Boolean",
+                                object_id: "door",
+                                name: "doorOpen",
+                                type: "Boolean",
                             },
                             {
-                                "object_id": "working",
-                                "name": "cycleLaunched",
-                                "type": "Boolean",
+                                object_id: "working",
+                                name: "cycleLaunched",
+                                type: "Boolean",
                             },
                         ],
                         commands: [
@@ -136,15 +141,11 @@ export async function createSubscription(laundromat: Laundromat) {
                         ],
                         condition: {
                             attrs: ["working"],
-                            expression: {
-                                q: "working==true",
-                            },
                         },
                     },
                     notification: {
                         http: {
-                            // TODO: change this when dockerizing service
-                            url: "http://host.docker.internal:8100/events/cycle",
+                            url: "http://fiware:8100/events/cycle",
                         },
                         attrs: ["working"],
                         attrsFormat: "keyValues",
@@ -162,4 +163,27 @@ export async function createSubscription(laundromat: Laundromat) {
     } catch (error) {
         throw error;
     }
+}
+
+export async function lockMachine(machine: Machine, laundromat: Laundromat) {
+    const entityId = `Machine:${getDeviceName(machine)}`;
+
+    await fetch(
+        CONTEXT_BROKER_URL + CONTEXT_BROKER_ENTITIES_URI +
+            `/${entityId}/attrs`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                "fiware-service": getServiceName(laundromat),
+                "fiware-servicepath": "/machines",
+            },
+            body: JSON.stringify({
+                lock: {
+                    type: "command",
+                    value: "",
+                },
+            }),
+        },
+    );
 }
