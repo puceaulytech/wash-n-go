@@ -21,6 +21,7 @@ services:
   # Auth Service
   # ======================
   auth:
+    image: cloud-auth
     build:
       context: .
       dockerfile: authentication/Dockerfile
@@ -65,6 +66,25 @@ services:
       - TZ=Europe/Paris
     expose:
       - "8100"
+    networks:
+      - default
+
+  # ======================
+  # Migration Service
+  # ======================
+  migrate:
+    image: cloud-auth
+    container_name: db-migrate
+    env_file:
+      - .env
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: >
+      sh -c "
+      deno -A --node-modules-dir npm:drizzle-kit migrate
+      "
+    restart: "no"
     networks:
       - default
 
