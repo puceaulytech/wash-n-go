@@ -6,6 +6,8 @@
 Les laveries collectives, notamment au sein des résidences universitaires, représentent souvent une source d'inefficacité et de frustration pour leurs usagers. Le problème identifié est double : d'une part, les étudiants subissent une expérience utilisateur médiocre, caractérisée par des déplacements inutiles pour vérifier la disponibilité des machines, des temps d'attente incertains et des conflits d'usage. D'autre part, les gérants de ces laveries manquent d'outils pour optimiser le rendement de leur parc de machines, anticiper les pannes et gérer les flux d'utilisateurs de manière fluide.
 Dans ce contexte, notre projet Wash’n’Go propose la conception d'un système visant à moderniser et optimiser cette expérience. La solution prend la forme d'une plateforme centralisée, accessible via une application mobile, qui orchestre l'interaction entre les utilisateurs et les machines physiques (lave-linges et sèche-linges). Ce système permet non seulement de consulter l'état du parc en temps réel, mais aussi de réserver des créneaux, d'être notifié du déroulement des cycles et d'assurer une transition fluide entre les utilisateurs.
 
+Vous trouverez les instructions d'installation [ici](./instructions.md).
+
 ## Scénario d'utilisation développé
 
 ```
