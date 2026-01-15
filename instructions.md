@@ -171,7 +171,7 @@ Le Cloud devrait réagir assez rapidement en passant la réservation à l'état 
 
 ## IV. Partie **Edge BLE**
 
-Pour avoir une démonstration ressemblant un peu plus au cas d'utilisation final, nous avons ajouté une Edge dotée de capacités BLE. La faire tourner requiert d'avoir :
+Pour avoir une démonstration ressemblant un peu plus au cas d'utilisation final, nous avons ajouté une [Edge dotée de capacités BLE](./edge/demo/main.py). La faire tourner requiert d'avoir :
 - Python 3
 - Python Venv (optionnel mais recommandé plutôt que d'installer les paquets *"system wide"*
 
@@ -180,6 +180,8 @@ Il y a aussi un firmware ESP32 (qui sont des cartes avec microcontrôleurs doté
 Une fois une ou plusieurs ESP32 en fonctionnement, il est possible de lancer l'edge :
 
 ```sh
+# se placer dans le dossier de l'edge
+cd edge/demo
 # création d'un environnement virtuel python
 python -m venv .venv
 # activation de l'environnement virtuel pour le shell courant
